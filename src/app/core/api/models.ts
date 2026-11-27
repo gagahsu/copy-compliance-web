@@ -192,3 +192,9 @@ export interface CopyContent {
 export interface ImportCopyRequest extends CopyContent {
   productId: number;
 }
+
+/** GET /copies/{id}/versions 的一筆：版本內容與風險筆數 */
+export interface VersionSummary {
+  version: VersionContent;
+  summary: RiskSummary;
+}

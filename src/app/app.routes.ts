@@ -68,6 +68,13 @@ export const routes: Routes = [
         title: '文案編輯器',
       },
       {
+        // 版本紀錄所有角色都能看（主管審核時也會參考）
+        path: 'copies/:id/versions',
+        loadComponent: () =>
+          import('./features/copies/copy-versions/copy-versions.component').then((m) => m.CopyVersionsComponent),
+        title: '版本紀錄',
+      },
+      {
         path: 'admin/categories',
         canActivate: [roleGuard(['ADMIN'])],
         loadComponent: () =>

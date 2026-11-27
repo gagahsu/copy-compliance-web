@@ -11,6 +11,7 @@ import {
   GenerateCopyRequest,
   ImportCopyRequest,
   PageResponse,
+  VersionSummary,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -29,6 +30,11 @@ export class CopyService {
 
   get(id: number): Observable<CopyDetail> {
     return this.http.get<CopyDetail>(`${this.url}/${id}`);
+  }
+
+  /** 所有版本（舊到新） */
+  versions(id: number): Observable<VersionSummary[]> {
+    return this.http.get<VersionSummary[]>(`${this.url}/${id}/versions`);
   }
 
   generate(request: GenerateCopyRequest): Observable<CopyDetail> {
