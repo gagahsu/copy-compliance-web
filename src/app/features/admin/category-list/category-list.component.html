@@ -1,0 +1,38 @@
+<h1>品類維護</h1>
+
+@if (loading()) {
+  <mat-spinner diameter="40" />
+} @else if (errorMessage()) {
+  <p class="error" role="alert">{{ errorMessage() }}</p>
+} @else if (categories().length === 0) {
+  <p>目前沒有啟用中的品類。</p>
+} @else {
+  <table mat-table [dataSource]="categories()">
+    <ng-container matColumnDef="code">
+      <th mat-header-cell *matHeaderCellDef>代碼</th>
+      <td mat-cell *matCellDef="let category">{{ category.code }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>名稱</th>
+      <td mat-cell *matCellDef="let category">{{ category.name }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="legalSummary">
+      <th mat-header-cell *matHeaderCellDef>法規摘要</th>
+      <td mat-cell *matCellDef="let category">
+        <div class="summary">{{ category.legalSummary ?? '（未填寫）' }}</div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="enabled">
+      <th mat-header-cell *matHeaderCellDef>狀態</th>
+      <td mat-cell *matCellDef="let category">
+        {{ category.enabled ? '啟用' : '停用' }}
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+}

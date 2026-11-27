@@ -74,6 +74,7 @@ src/app/
 ## 文件
 
 - [docs/SPEC.md](docs/SPEC.md)：前端規格書（頁面、元件、標色規則）
+- [docs/tutorial/](docs/tutorial/)：給初學者的逐步教學（第 1 章：品類列表頁）
 - [CLAUDE.md](CLAUDE.md)：給 Claude Code 的專案開發指引
 - API 規格以後端 `copy-compliance-api/docs/SPEC.md` 為準
 
