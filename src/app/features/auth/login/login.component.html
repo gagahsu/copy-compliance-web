@@ -1,0 +1,34 @@
+<mat-card class="login-card">
+  <mat-card-header>
+    <mat-card-title>登入商品文案法規檢核</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput id="email" formControlName="email" type="email" autocomplete="username" />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>請輸入 email</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>email 格式不正確</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>密碼</mat-label>
+        <input matInput id="password" formControlName="password" type="password" autocomplete="current-password" />
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>請輸入密碼</mat-error>
+        }
+      </mat-form-field>
+
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button mat-flat-button type="submit" [disabled]="submitting()">
+        {{ submitting() ? '登入中…' : '登入' }}
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>

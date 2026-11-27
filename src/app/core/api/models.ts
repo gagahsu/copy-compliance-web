@@ -12,3 +12,33 @@ export interface Category {
   brandGuide: string | null;
   enabled: boolean;
 }
+
+/** 角色（後端 SPEC 第 2 節） */
+export type Role = 'BUYER' | 'REVIEWER' | 'ADMIN';
+
+/** 使用者（GET /auth/me） */
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+}
+
+/** POST /auth/login 請求 */
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+/** POST /auth/login 回應 */
+export interface LoginResponse {
+  token: string;
+  user: User;
+}
+
+/** 後端統一的錯誤格式（後端 SPEC 7.1） */
+export interface ErrorResponse {
+  code: string;
+  message: string;
+  details: Record<string, string>;
+}

@@ -1,17 +1,19 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
+import { authInterceptor } from './core/auth/auth.interceptor';
+import { errorInterceptor } from './core/http/error.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes),
-    // 讓整個 App 都能注入 HttpClient（只有 core/api 底下的 service 會用到）
-    provideHttpClient(),
-    // Angular Material 部分元件需要動畫支援
+    // withComponentInputBinding：網址參數（例如 :id）可以直接用 input() 取得
+    provideRouter(routes, withComponentInputBinding()),
+    // 攔截器依序執行：先加 token，再處理錯誤
+    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     provideAnimationsAsync(),
   ],
 };

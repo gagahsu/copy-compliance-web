@@ -5,3 +5,8 @@ body {
   margin: 0;
   font-family: Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
+
+/* 錯誤提示訊息的底色（NotificationService.error） */
+.cc-snack-error {
+  --mat-snack-bar-container-color: #8c1d18;
+}
