@@ -198,3 +198,9 @@ export interface VersionSummary {
   version: VersionContent;
   summary: RiskSummary;
 }
+
+/** POST /copies/{id}/review。退回時 comment 必填 */
+export interface ReviewRequest {
+  action: 'APPROVE' | 'REJECT';
+  comment: string | null;
+}

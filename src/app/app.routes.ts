@@ -75,6 +75,20 @@ export const routes: Routes = [
         title: '版本紀錄',
       },
       {
+        path: 'review',
+        canActivate: [roleGuard(['REVIEWER', 'ADMIN'])],
+        loadComponent: () =>
+          import('./features/review/review-list/review-list.component').then((m) => m.ReviewListComponent),
+        title: '待審核',
+      },
+      {
+        path: 'review/:id',
+        canActivate: [roleGuard(['REVIEWER', 'ADMIN'])],
+        loadComponent: () =>
+          import('./features/review/review-page/review-page.component').then((m) => m.ReviewPageComponent),
+        title: '審核',
+      },
+      {
         path: 'admin/categories',
         canActivate: [roleGuard(['ADMIN'])],
         loadComponent: () =>

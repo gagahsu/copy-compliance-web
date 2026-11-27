@@ -90,6 +90,24 @@
     @if (c.status === 'DRAFT') {
       <button mat-flat-button type="button" (click)="recheck()" [disabled]="busy()">重新檢核</button>
     }
+    @if (c.status === 'CHECKED') {
+      <!-- disabled 的按鈕不會觸發 tooltip，所以把 tooltip 放在外層 span -->
+      <span [matTooltip]="c.check?.submittable ? '' : '仍有高風險詞句，需修改後才能送審'">
+        <button mat-flat-button type="button" (click)="submit()" [disabled]="busy() || !c.check?.submittable">
+          送審
+        </button>
+      </span>
+    }
+    @if (c.status === 'SUBMITTED') {
+      <span class="waiting">審核中，請等待主管核准。</span>
+    }
+    @if (c.status === 'APPROVED') {
+      <button mat-flat-button type="button" [matMenuTriggerFor]="exportMenu">匯出</button>
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item type="button" (click)="exportFile('txt')">純文字（.txt）</button>
+        <button mat-menu-item type="button" (click)="exportFile('csv')">試算表（.csv）</button>
+      </mat-menu>
+    }
   </div>
 
   <cc-disclaimer />

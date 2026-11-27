@@ -11,6 +11,7 @@ import {
   GenerateCopyRequest,
   ImportCopyRequest,
   PageResponse,
+  ReviewRequest,
   VersionSummary,
 } from './models';
 
@@ -51,5 +52,20 @@ export class CopyService {
 
   addVersion(id: number, content: CopyContent): Observable<CopyDetail> {
     return this.http.post<CopyDetail>(`${this.url}/${id}/versions`, content);
+  }
+
+  /** 送審：有 HIGH 時後端回 422 HIGH_RISK_EXISTS */
+  submit(id: number): Observable<CopyDetail> {
+    return this.http.post<CopyDetail>(`${this.url}/${id}/submit`, {});
+  }
+
+  /** 核准或退回（REVIEWER、ADMIN） */
+  review(id: number, request: ReviewRequest): Observable<CopyDetail> {
+    return this.http.post<CopyDetail>(`${this.url}/${id}/review`, request);
+  }
+
+  /** 匯出定稿：回傳檔案內容（Blob），由畫面觸發下載 */
+  export(id: number, format: 'txt' | 'csv'): Observable<Blob> {
+    return this.http.get(`${this.url}/${id}/export`, { params: { format }, responseType: 'blob' });
   }
 }

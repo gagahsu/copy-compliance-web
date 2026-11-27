@@ -3,6 +3,8 @@ import { FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators } 
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 
 import { CopyService } from '../../../core/api/copy.service';
@@ -26,6 +28,8 @@ import { FindingListComponent } from '../finding-list/finding-list.component';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatMenuModule,
+    MatTooltipModule,
     HighlightedTextComponent,
     FindingListComponent,
     StatusBadgeComponent,
@@ -106,6 +110,23 @@ export class CopyEditorComponent implements OnInit {
       return;
     }
     this.submitVersion(content, `已把「${finding.matchedText}」改為「${replacement}」並重新檢核`);
+  }
+
+  /** 送審：只有 CHECKED 且沒有 HIGH 時按鈕才能按 */
+  submit(): void {
+    this.run(this.copyService.submit(Number(this.id())), '已送出審核');
+  }
+
+  /** 匯出：用 Blob 建立暫時的下載連結（因為要帶 token，不能直接用 <a href>） */
+  exportFile(format: 'txt' | 'csv'): void {
+    this.copyService.export(Number(this.id()), format).subscribe((blob) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `copy-${this.id()}.${format}`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
   }
 
   copySuggestion(finding: Finding): void {

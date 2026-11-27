@@ -47,7 +47,7 @@ describe('CopyEditorComponent', () => {
   let copySpy: jasmine.SpyObj<CopyService>;
 
   beforeEach(async () => {
-    copySpy = jasmine.createSpyObj<CopyService>('CopyService', ['get', 'addVersion', 'check']);
+    copySpy = jasmine.createSpyObj<CopyService>('CopyService', ['get', 'addVersion', 'check', 'submit', 'export']);
     copySpy.get.and.returnValue(of(detail));
     await TestBed.configureTestingModule({
       imports: [CopyEditorComponent],
@@ -87,5 +87,24 @@ describe('CopyEditorComponent', () => {
     });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.banner.reject').textContent).toContain('語氣太誇張');
+  });
+
+  it('有高風險時送審按鈕 disabled', () => {
+    fixture.componentInstance.copy.set({
+      ...detail,
+      check: { ...detail.check!, summary: { high: 1, medium: 0, hint: 0 }, submittable: false },
+    });
+    fixture.detectChanges();
+    const button = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.action-bar button')).find(
+      (b) => b.textContent?.includes('送審'),
+    );
+    expect(button?.disabled).toBeTrue();
+  });
+
+  it('可以送審時呼叫 submit', () => {
+    copySpy.submit.and.returnValue(of({ ...detail, status: 'SUBMITTED' }));
+    fixture.componentInstance.submit();
+    expect(copySpy.submit).toHaveBeenCalledWith(7);
+    expect(fixture.componentInstance.copy()?.status).toBe('SUBMITTED');
   });
 });
