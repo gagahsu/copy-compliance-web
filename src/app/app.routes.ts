@@ -96,6 +96,19 @@ export const routes: Routes = [
         title: '品類維護',
       },
       {
+        path: 'admin/rules',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () => import('./features/admin/rule-list/rule-list.component').then((m) => m.RuleListComponent),
+        title: '法規規則',
+      },
+      {
+        path: 'admin/templates',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/admin/template-list/template-list.component').then((m) => m.TemplateListComponent),
+        title: '文案模板',
+      },
+      {
         path: 'forbidden',
         loadComponent: () => import('./features/forbidden/forbidden.component').then((m) => m.ForbiddenComponent),
         title: '無權限',

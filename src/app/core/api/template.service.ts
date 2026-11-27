@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { API_BASE_URL } from './api.config';
-import { CopyTemplate } from './models';
+import { CopyTemplate, TemplateRequest } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class TemplateService {
@@ -17,5 +17,13 @@ export class TemplateService {
       params = params.set('categoryId', categoryId);
     }
     return this.http.get<CopyTemplate[]>(this.url, { params });
+  }
+
+  create(request: TemplateRequest): Observable<CopyTemplate> {
+    return this.http.post<CopyTemplate>(this.url, request);
+  }
+
+  update(id: number, request: TemplateRequest): Observable<CopyTemplate> {
+    return this.http.put<CopyTemplate>(`${this.url}/${id}`, request);
   }
 }

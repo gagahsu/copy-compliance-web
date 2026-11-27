@@ -6,7 +6,7 @@ import { Category } from '../../../core/api/models';
 import { CategoryListComponent } from './category-list.component';
 
 describe('CategoryListComponent', () => {
-  // 假的 CategoryService：只有 list 方法，回傳值由每個測試自己決定
+  // 假的 CategoryService：只有 listAll 方法，回傳值由每個測試自己決定
   let categoryServiceSpy: jasmine.SpyObj<CategoryService>;
 
   function createComponent(): ComponentFixture<CategoryListComponent> {
@@ -16,7 +16,7 @@ describe('CategoryListComponent', () => {
   }
 
   beforeEach(async () => {
-    categoryServiceSpy = jasmine.createSpyObj<CategoryService>('CategoryService', ['list']);
+    categoryServiceSpy = jasmine.createSpyObj<CategoryService>('CategoryService', ['listAll']);
     await TestBed.configureTestingModule({
       imports: [CategoryListComponent],
       providers: [{ provide: CategoryService, useValue: categoryServiceSpy }],
@@ -28,7 +28,7 @@ describe('CategoryListComponent', () => {
       { id: 1, code: 'FOOD', name: '食品', legalSummary: '食安法第 28 條', brandGuide: null, enabled: true },
       { id: 2, code: 'COSMETIC', name: '化粧品', legalSummary: null, brandGuide: null, enabled: true },
     ];
-    categoryServiceSpy.list.and.returnValue(of(data));
+    categoryServiceSpy.listAll.and.returnValue(of(data));
 
     const page: HTMLElement = createComponent().nativeElement;
 
@@ -40,15 +40,15 @@ describe('CategoryListComponent', () => {
   });
 
   it('沒有資料時顯示提示文字', () => {
-    categoryServiceSpy.list.and.returnValue(of([]));
+    categoryServiceSpy.listAll.and.returnValue(of([]));
 
     const page: HTMLElement = createComponent().nativeElement;
 
-    expect(page.textContent).toContain('目前沒有啟用中的品類');
+    expect(page.textContent).toContain('目前沒有品類');
   });
 
   it('API 失敗時顯示錯誤訊息', () => {
-    categoryServiceSpy.list.and.returnValue(throwError(() => new Error('network')));
+    categoryServiceSpy.listAll.and.returnValue(throwError(() => new Error('network')));
 
     const page: HTMLElement = createComponent().nativeElement;
 

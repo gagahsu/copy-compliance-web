@@ -1,0 +1,66 @@
+<h2 mat-dialog-title>{{ data.rule ? '編輯規則' : '新增規則' }}</h2>
+<mat-dialog-content>
+  <form class="form" [formGroup]="form" id="rule-form" (ngSubmit)="save()">
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>品類</mat-label>
+        <mat-select id="rule-category" formControlName="categoryId">
+          @for (c of data.categories; track c.id) {
+            <mat-option [value]="c.id">{{ c.name }}（{{ c.code }}）</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>規則代碼</mat-label>
+        <input matInput id="rule-code" formControlName="ruleCode" placeholder="FD-MED-010" [readonly]="!!data.rule" />
+        @if (form.controls.ruleCode.getError('server'); as msg) {
+          <mat-error>{{ msg }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>比對方式</mat-label>
+        <mat-select id="rule-match-type" formControlName="matchType">
+          @for (m of matchTypes; track m.value) {
+            <mat-option [value]="m.value">{{ m.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>風險等級</mat-label>
+        <mat-select id="rule-risk" formControlName="riskLevel">
+          @for (r of riskLevels; track r.value) {
+            <mat-option [value]="r.value">{{ r.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>比對內容</mat-label>
+      <input matInput id="rule-pattern" formControlName="pattern" />
+      <mat-hint>REGEX 不要使用反斜線，例如用 [.] 代替 \.</mat-hint>
+      @if (form.controls.pattern.getError('server'); as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>條文依據</mat-label>
+      <input matInput id="rule-basis" formControlName="legalBasis" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>理由（給使用者看）</mat-label>
+      <textarea matInput id="rule-reason" formControlName="reason" rows="2"></textarea>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>改寫建議</mat-label>
+      <input matInput id="rule-suggestion" formControlName="suggestion" />
+      <mat-hint>寫成「改為「詞句」」時，前端會提供「採用建議」一鍵替換</mat-hint>
+    </mat-form-field>
+    <mat-checkbox id="rule-enabled" formControlName="enabled">啟用</mat-checkbox>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>取消</button>
+  <button mat-flat-button type="submit" form="rule-form" [disabled]="saving()">儲存</button>
+</mat-dialog-actions>

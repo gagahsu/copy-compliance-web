@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ data.template ? '編輯模板（儲存後版本 +1）' : '新增模板' }}</h2>
+<mat-dialog-content>
+  <form class="form" [formGroup]="form" id="template-form" (ngSubmit)="save()">
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>品類</mat-label>
+        <mat-select id="template-category" formControlName="categoryId">
+          @for (c of data.categories; track c.id) {
+            <mat-option [value]="c.id">{{ c.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>通路</mat-label>
+        <input matInput id="template-channel" formControlName="channel" placeholder="電商" />
+        @if (form.controls.channel.hasError('required')) {
+          <mat-error>請輸入通路</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <p>可用的佔位符：</p>
+    <div class="placeholders">
+      @for (p of placeholders; track p) {
+        <code>{{ p }}</code>
+      }
+    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>模板內容（提示詞）</mat-label>
+      <textarea matInput id="template-body" formControlName="templateBody" rows="10"></textarea>
+      @if (form.controls.templateBody.hasError('required')) {
+        <mat-error>請輸入模板內容</mat-error>
+      }
+    </mat-form-field>
+
+    <p>範例文案（最多 3 篇，給 AI 參考語氣與結構）：</p>
+    @for (example of examples.controls; track example; let i = $index) {
+      <div class="example">
+        <mat-form-field appearance="outline">
+          <mat-label>範例 {{ i + 1 }}</mat-label>
+          <textarea matInput [id]="'template-example-' + i" [formControl]="example" rows="5"></textarea>
+          @if (example.hasError('required')) {
+            <mat-error>範例不可空白</mat-error>
+          }
+        </mat-form-field>
+        <button mat-icon-button type="button" aria-label="刪除範例" (click)="removeExample(i)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    }
+    <div>
+      <button mat-stroked-button type="button" (click)="addExample()" [disabled]="examples.length >= 3">新增範例</button>
+    </div>
+    <mat-checkbox id="template-enabled" formControlName="enabled">啟用</mat-checkbox>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>取消</button>
+  <button mat-flat-button type="submit" form="template-form" [disabled]="saving()">儲存</button>
+</mat-dialog-actions>

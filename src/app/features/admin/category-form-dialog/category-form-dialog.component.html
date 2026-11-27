@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>{{ category ? '編輯品類' : '新增品類' }}</h2>
+<mat-dialog-content>
+  <form class="form" [formGroup]="form" id="category-form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline">
+      <mat-label>代碼</mat-label>
+      <input matInput id="category-code" formControlName="code" placeholder="COSMETIC" />
+      @if (form.controls.code.hasError('required')) {
+        <mat-error>請輸入代碼</mat-error>
+      } @else if (form.controls.code.hasError('pattern')) {
+        <mat-error>只能用大寫英文、數字與底線</mat-error>
+      }
+      @if (form.controls.code.getError('server'); as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>名稱</mat-label>
+      <input matInput id="category-name" formControlName="name" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>請輸入名稱</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>法規摘要（給 AI 語意判斷與生成文案使用）</mat-label>
+      <textarea matInput id="category-legal" formControlName="legalSummary" rows="5"></textarea>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>品牌規範（語氣、字數、禁用詞）</mat-label>
+      <textarea matInput id="category-brand" formControlName="brandGuide" rows="4"></textarea>
+    </mat-form-field>
+    <mat-checkbox id="category-enabled" formControlName="enabled">啟用</mat-checkbox>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>取消</button>
+  <button mat-flat-button type="submit" form="category-form" [disabled]="saving()">儲存</button>
+</mat-dialog-actions>

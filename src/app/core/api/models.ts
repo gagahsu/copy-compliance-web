@@ -204,3 +204,46 @@ export interface ReviewRequest {
   action: 'APPROVE' | 'REJECT';
   comment: string | null;
 }
+
+/** POST /categories、PUT /categories/{id} */
+export interface CategoryRequest {
+  code: string;
+  name: string;
+  legalSummary: string | null;
+  brandGuide: string | null;
+  enabled: boolean;
+}
+
+/** 規則比對方式 */
+export type MatchType = 'KEYWORD' | 'REGEX';
+
+/** 規則的風險等級，多一個 ALLOW（白名單） */
+export type RuleRiskLevel = RiskLevel | 'ALLOW';
+
+/** 法規規則（GET /rules） */
+export interface Rule {
+  id: number;
+  categoryId: number;
+  categoryCode: string;
+  ruleCode: string;
+  matchType: MatchType;
+  pattern: string;
+  riskLevel: RuleRiskLevel;
+  legalBasis: string;
+  reason: string;
+  suggestion: string | null;
+  enabled: boolean;
+}
+
+/** POST /rules、PUT /rules/{id} */
+export type RuleRequest = Omit<Rule, 'id' | 'categoryCode'>;
+
+/** POST /rules/import 的結果 */
+export interface RuleImportResult {
+  successCount: number;
+  failureCount: number;
+  failures: { line: number; reason: string }[];
+}
+
+/** POST /templates、PUT /templates/{id} */
+export type TemplateRequest = Omit<CopyTemplate, 'id' | 'categoryName' | 'version'>;

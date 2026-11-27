@@ -8,8 +8,8 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink, MatButtonModule],
   template: `
     <h1>找不到這個頁面</h1>
-    <p>網址可能打錯了，或這個功能還沒完成。</p>
-    <a mat-stroked-button routerLink="/admin/categories">前往品類維護</a>
+    <p>網址可能打錯了。</p>
+    <a mat-stroked-button routerLink="/">回到首頁</a>
   `,
 })
 export class NotFoundComponent {}
