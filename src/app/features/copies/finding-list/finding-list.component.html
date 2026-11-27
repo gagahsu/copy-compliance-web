@@ -1,0 +1,33 @@
+@if (findings().length === 0) {
+  <p class="empty">沒有發現風險詞句。</p>
+}
+<ol class="list">
+  @for (f of findings(); track f.id) {
+    <li [id]="'finding-' + f.id" class="item" [class.active]="f.id === activeFindingId()" (click)="selectFinding.emit(f.id)">
+      <div class="head">
+        <cc-risk-badge [level]="f.riskLevel" />
+        <strong class="matched">「{{ f.matchedText }}」</strong>
+        <span class="detector">{{ f.detector === 'RULE' ? '規則' : 'AI 判斷' }}</span>
+      </div>
+      <dl>
+        <dt>條文依據</dt>
+        <dd>{{ f.legalBasis }}</dd>
+        <dt>理由</dt>
+        <dd>{{ f.reason }}</dd>
+        @if (f.suggestion) {
+          <dt>改寫建議</dt>
+          <dd>{{ f.suggestion }}</dd>
+        }
+      </dl>
+      @if (!readonly() && f.suggestion) {
+        @if (canAdopt(f)) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="adopt.emit(f); $event.stopPropagation()">
+            採用建議
+          </button>
+        } @else {
+          <button mat-button type="button" (click)="copySuggestion.emit(f); $event.stopPropagation()">複製建議</button>
+        }
+      }
+    </li>
+  }
+</ol>

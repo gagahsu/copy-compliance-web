@@ -49,6 +49,25 @@ export const routes: Routes = [
         title: '編輯商品',
       },
       {
+        path: 'copies',
+        canActivate: [roleGuard(['BUYER', 'ADMIN'])],
+        loadComponent: () => import('./features/copies/copy-list/copy-list.component').then((m) => m.CopyListComponent),
+        title: '我的文案',
+      },
+      {
+        path: 'copies/new',
+        canActivate: [roleGuard(['BUYER', 'ADMIN'])],
+        loadComponent: () => import('./features/copies/copy-new/copy-new.component').then((m) => m.CopyNewComponent),
+        title: '新增文案',
+      },
+      {
+        path: 'copies/:id',
+        canActivate: [roleGuard(['BUYER', 'ADMIN'])],
+        loadComponent: () =>
+          import('./features/copies/copy-editor/copy-editor.component').then((m) => m.CopyEditorComponent),
+        title: '文案編輯器',
+      },
+      {
         path: 'admin/categories',
         canActivate: [roleGuard(['ADMIN'])],
         loadComponent: () =>

@@ -1,0 +1,49 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { API_BASE_URL } from './api.config';
+import {
+  CopyContent,
+  CopyDetail,
+  CopyStatus,
+  CopySummary,
+  GenerateCopyRequest,
+  ImportCopyRequest,
+  PageResponse,
+} from './models';
+
+@Injectable({ providedIn: 'root' })
+export class CopyService {
+  private readonly http = inject(HttpClient);
+  private readonly url = `${API_BASE_URL}/copies`;
+
+  /** status 不傳代表全部狀態 */
+  list(status: CopyStatus | null, page: number, size: number): Observable<PageResponse<CopySummary>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<PageResponse<CopySummary>>(this.url, { params });
+  }
+
+  get(id: number): Observable<CopyDetail> {
+    return this.http.get<CopyDetail>(`${this.url}/${id}`);
+  }
+
+  generate(request: GenerateCopyRequest): Observable<CopyDetail> {
+    return this.http.post<CopyDetail>(`${this.url}/generate`, request);
+  }
+
+  importCopy(request: ImportCopyRequest): Observable<CopyDetail> {
+    return this.http.post<CopyDetail>(`${this.url}/import`, request);
+  }
+
+  check(id: number): Observable<CopyDetail> {
+    return this.http.post<CopyDetail>(`${this.url}/${id}/check`, {});
+  }
+
+  addVersion(id: number, content: CopyContent): Observable<CopyDetail> {
+    return this.http.post<CopyDetail>(`${this.url}/${id}/versions`, content);
+  }
+}

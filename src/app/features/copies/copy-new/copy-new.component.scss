@@ -1,0 +1,25 @@
+.tab {
+  padding: 16px 0;
+  max-width: 640px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.progress mat-progress-bar {
+  width: 100%;
+}
+
+.file {
+  font-size: 14px;
+  margin-bottom: 12px;
+}

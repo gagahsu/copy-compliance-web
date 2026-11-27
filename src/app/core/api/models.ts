@@ -112,3 +112,83 @@ export interface Finding {
 
 /** 文案狀態（後端 SPEC 第 6 節） */
 export type CopyStatus = 'DRAFT' | 'CHECKED' | 'SUBMITTED' | 'APPROVED' | 'REJECTED';
+
+/** 文案來源 */
+export type CopySource = 'GENERATED' | 'IMPORTED';
+
+/** 高 / 中 / 提示各幾筆 */
+export interface RiskSummary {
+  high: number;
+  medium: number;
+  hint: number;
+}
+
+/** 文案版本內容。fullText 由後端組好，標色直接使用 */
+export interface VersionContent {
+  versionNo: number;
+  title: string;
+  bullets: string[];
+  description: string;
+  fullText: string;
+  createdAt: string;
+}
+
+/** 檢核結果 */
+export interface CheckResult {
+  summary: RiskSummary;
+  submittable: boolean;
+  findings: Finding[];
+}
+
+/** 審核紀錄 */
+export interface ReviewLog {
+  id: number;
+  reviewerName: string;
+  action: 'APPROVE' | 'REJECT';
+  comment: string | null;
+  createdAt: string;
+}
+
+/** GET /copies/{id}。check 在 DRAFT 時為 null（最新版本還沒檢核完成） */
+export interface CopyDetail {
+  id: number;
+  productId: number;
+  productName: string;
+  source: CopySource;
+  status: CopyStatus;
+  currentVersion: VersionContent;
+  check: CheckResult | null;
+  reviewLogs: ReviewLog[];
+}
+
+/** GET /copies 列表的一列 */
+export interface CopySummary {
+  id: number;
+  productId: number;
+  productName: string;
+  source: CopySource;
+  status: CopyStatus;
+  currentVersion: number;
+  title: string | null;
+  createdByName: string;
+  updatedAt: string;
+  summary: RiskSummary;
+}
+
+/** POST /copies/generate */
+export interface GenerateCopyRequest {
+  productId: number;
+  templateId: number;
+}
+
+/** 文案內容：標題、三點賣點、描述（POST /copies/{id}/versions） */
+export interface CopyContent {
+  title: string;
+  bullets: string[];
+  description: string;
+}
+
+/** POST /copies/import */
+export interface ImportCopyRequest extends CopyContent {
+  productId: number;
+}

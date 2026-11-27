@@ -1,0 +1,91 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+
+import { CopyService } from '../../../core/api/copy.service';
+import { CopyDetail } from '../../../core/api/models';
+import { NotificationService } from '../../../core/notify/notification.service';
+import { CopyEditorComponent } from './copy-editor.component';
+
+const detail: CopyDetail = {
+  id: 7,
+  productId: 1,
+  productName: '冷泡烏龍茶包',
+  source: 'IMPORTED',
+  status: 'CHECKED',
+  currentVersion: {
+    versionNo: 1,
+    title: '冷泡烏龍',
+    bullets: ['清香', '回甘', '方便'],
+    description: '增強免疫力的好茶',
+    fullText: '冷泡烏龍\n清香\n回甘\n方便\n增強免疫力的好茶',
+    createdAt: '',
+  },
+  check: {
+    summary: { high: 0, medium: 1, hint: 0 },
+    submittable: true,
+    findings: [
+      {
+        id: 31,
+        matchedText: '增強免疫力',
+        start: 14,
+        end: 19,
+        riskLevel: 'MEDIUM',
+        detector: 'RULE',
+        legalBasis: '準則第 4 條',
+        reason: '易生誤解',
+        suggestion: '改為「營養補給」',
+      },
+    ],
+  },
+  reviewLogs: [],
+};
+
+describe('CopyEditorComponent', () => {
+  let fixture: ComponentFixture<CopyEditorComponent>;
+  let copySpy: jasmine.SpyObj<CopyService>;
+
+  beforeEach(async () => {
+    copySpy = jasmine.createSpyObj<CopyService>('CopyService', ['get', 'addVersion', 'check']);
+    copySpy.get.and.returnValue(of(detail));
+    await TestBed.configureTestingModule({
+      imports: [CopyEditorComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        { provide: CopyService, useValue: copySpy },
+        { provide: NotificationService, useValue: jasmine.createSpyObj('NotificationService', ['info', 'error']) },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(CopyEditorComponent);
+    fixture.componentRef.setInput('id', '7');
+    fixture.detectChanges();
+  });
+
+  it('用後端的 fullText 與 findings 標色', () => {
+    const risk: HTMLElement = fixture.nativeElement.querySelector('cc-highlighted-text .risk');
+    expect(risk.textContent).toBe('增強免疫力');
+  });
+
+  it('採用建議：替換片段後呼叫新增版本', () => {
+    copySpy.addVersion.and.returnValue(of(detail));
+    fixture.componentInstance.adoptSuggestion(detail.check!.findings[0]);
+
+    expect(copySpy.addVersion).toHaveBeenCalledWith(7, {
+      title: '冷泡烏龍',
+      bullets: ['清香', '回甘', '方便'],
+      description: '營養補給的好茶',
+    });
+  });
+
+  it('退回時在頁面頂端顯示最新一筆退回理由', () => {
+    fixture.componentInstance.copy.set({
+      ...detail,
+      status: 'REJECTED',
+      reviewLogs: [{ id: 1, reviewerName: '主管', action: 'REJECT', comment: '語氣太誇張', createdAt: '' }],
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.banner.reject').textContent).toContain('語氣太誇張');
+  });
+});

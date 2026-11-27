@@ -1,0 +1,78 @@
+<h1>新增文案</h1>
+
+@if (!productId()) {
+  <p>請先到 <a routerLink="/products">商品</a> 頁選擇商品，再按「新增文案」。</p>
+} @else {
+  @if (product(); as p) {
+    <p class="product">商品：<strong>{{ p.name }}</strong>（{{ p.categoryName }}／{{ p.channel }}）</p>
+
+    <mat-tab-group [selectedIndex]="selectedTab()">
+      <mat-tab label="用模板生成">
+        <div class="tab">
+          @if (templates().length === 0) {
+            <p>這個品類與通路沒有可用的模板，請管理員到後台新增。</p>
+          } @else {
+            <mat-form-field appearance="outline">
+              <mat-label>模板</mat-label>
+              <mat-select id="templateId" [formControl]="templateId">
+                @for (t of templates(); track t.id) {
+                  <mat-option [value]="t.id">{{ t.channel }} 模板 #{{ t.id }}（v{{ t.version }}）</mat-option>
+                }
+              </mat-select>
+              @if (templateId.hasError('required')) {
+                <mat-error>請選擇模板</mat-error>
+              }
+            </mat-form-field>
+
+            @if (generating()) {
+              <div class="progress" role="status">
+                <mat-progress-bar mode="indeterminate" />
+                <p>AI 生成並檢核中…已等待 {{ elapsed() }} 秒（通常 15 秒內完成）</p>
+                <button mat-stroked-button type="button" (click)="cancelGenerate()">取消</button>
+              </div>
+            } @else {
+              <button mat-flat-button type="button" (click)="generate()">生成</button>
+            }
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab label="匯入現成文案">
+        <form class="tab form" [formGroup]="importForm" (ngSubmit)="importCopy()">
+          <mat-form-field appearance="outline">
+            <mat-label>標題</mat-label>
+            <input matInput id="import-title" formControlName="title" />
+            @if (importForm.controls.title.hasError('required')) {
+              <mat-error>請輸入標題</mat-error>
+            }
+          </mat-form-field>
+          @for (bullet of bullets.controls; track $index; let i = $index) {
+            <mat-form-field appearance="outline">
+              <mat-label>賣點 {{ i + 1 }}</mat-label>
+              <input matInput [id]="'import-bullet-' + i" [formControl]="bullet" />
+              @if (bullet.hasError('required')) {
+                <mat-error>賣點不可空白</mat-error>
+              }
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>描述</mat-label>
+            <textarea matInput id="import-description" formControlName="description" rows="6"></textarea>
+            @if (importForm.controls.description.hasError('required')) {
+              <mat-error>請輸入描述</mat-error>
+            }
+          </mat-form-field>
+          <label class="file">
+            或上傳 .txt 帶入描述：
+            <input id="import-file" type="file" accept=".txt,text/plain" (change)="onFileSelected($event)" />
+          </label>
+          <div class="cc-actions">
+            <button mat-flat-button type="submit" [disabled]="importing()">
+              {{ importing() ? '匯入並檢核中…' : '匯入並檢核' }}
+            </button>
+          </div>
+        </form>
+      </mat-tab>
+    </mat-tab-group>
+  }
+}
