@@ -1,0 +1,11 @@
+<div class="text">@for (segment of segments(); track $index) {@if (segment.finding; as f) {<button
+      type="button"
+      class="risk"
+      [class.high]="f.riskLevel === 'HIGH'"
+      [class.medium]="f.riskLevel === 'MEDIUM'"
+      [class.hint]="f.riskLevel === 'HINT'"
+      [class.active]="f.id === activeFindingId()"
+      [attr.data-finding-id]="f.id"
+      [title]="labelOf(f)"
+      [attr.aria-label]="labelOf(f)"
+      (click)="findingClick.emit(f.id)">{{ segment.text }}</button>} @else {<span>{{ segment.text }}</span>}}</div>

@@ -90,3 +90,25 @@ export interface CopyTemplate {
   version: number;
   enabled: boolean;
 }
+
+/** 風險等級（ALLOW 是規則庫的白名單，不會出現在檢核結果） */
+export type RiskLevel = 'HIGH' | 'MEDIUM' | 'HINT';
+
+/** 偵測來源：RULE 規則比對、LLM AI 語意判斷 */
+export type Detector = 'RULE' | 'LLM';
+
+/** 一筆檢核結果。start、end 是 fullText 的 UTF-16 位置，end 不含 */
+export interface Finding {
+  id: number;
+  matchedText: string;
+  start: number;
+  end: number;
+  riskLevel: RiskLevel;
+  detector: Detector;
+  legalBasis: string;
+  reason: string;
+  suggestion: string | null;
+}
+
+/** 文案狀態（後端 SPEC 第 6 節） */
+export type CopyStatus = 'DRAFT' | 'CHECKED' | 'SUBMITTED' | 'APPROVED' | 'REJECTED';

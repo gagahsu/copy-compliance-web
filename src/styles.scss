@@ -34,3 +34,14 @@ body {
 .cc-error {
   color: #b3261e;
 }
+
+/* 風險顏色（前端 SPEC 第 6 節）：HIGH 紅底、MEDIUM 橘底、HINT 黃色底線 */
+:root {
+  --cc-risk-high-bg: #f9d3cf;
+  --cc-risk-high-fg: #8c1d18;
+  --cc-risk-medium-bg: #fde2c2;
+  --cc-risk-medium-fg: #8a4b00;
+  --cc-risk-hint-bg: #fff3b0;
+  --cc-risk-hint-fg: #6b5800;
+  --cc-risk-hint-line: #d4a600;
+}

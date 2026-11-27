@@ -1,0 +1,42 @@
+/* 換行字元用 pre-wrap 呈現；樣板刻意寫在同一行，避免多出空白 */
+.text {
+  white-space: pre-wrap;
+  line-height: 2;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.risk {
+  font: inherit;
+  color: inherit;
+  border: none;
+  padding: 0 1px;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 3px;
+  white-space: pre-wrap;
+}
+
+.high {
+  background: var(--cc-risk-high-bg);
+}
+
+.medium {
+  background: var(--cc-risk-medium-bg);
+}
+
+/* 提示用底線，不用底色 */
+.hint {
+  background: transparent;
+  text-decoration: underline wavy var(--cc-risk-hint-line);
+  text-underline-offset: 4px;
+}
+
+.active {
+  outline: 2px solid #1a5fb4;
+  outline-offset: 1px;
+}
+
+.risk:focus-visible {
+  outline: 2px solid #1a5fb4;
+}
