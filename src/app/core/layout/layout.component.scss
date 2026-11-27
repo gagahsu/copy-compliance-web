@@ -1,0 +1,48 @@
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid #ddd;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+.container {
+  min-height: calc(100vh - 64px);
+}
+
+.sidenav {
+  width: 200px;
+}
+
+.active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/* 手機寬度：選單改到上方橫排 */
+@media (max-width: 720px) {
+  .user {
+    display: none;
+  }
+
+  .sidenav {
+    width: 64px;
+  }
+
+  .sidenav [matListItemTitle] {
+    display: none;
+  }
+}

@@ -1,0 +1,26 @@
+<mat-toolbar class="toolbar">
+  <span class="title">商品文案法規檢核</span>
+  <span class="spacer"></span>
+  @if (user(); as u) {
+    <span class="user">{{ u.name }}（{{ u.role }}）</span>
+    <button mat-button type="button" (click)="logout()">登出</button>
+  }
+</mat-toolbar>
+
+<mat-sidenav-container class="container">
+  <mat-sidenav mode="side" opened class="sidenav">
+    <mat-nav-list>
+      @for (item of menu(); track item.path) {
+        <a mat-list-item [routerLink]="item.path" routerLinkActive="active">
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main class="page">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

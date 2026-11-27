@@ -1,5 +1,15 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
+import { authGuard, homePathOf, roleGuard } from './core/auth/auth.guards';
+import { AuthService } from './core/auth/auth.service';
+import { LayoutComponent } from './core/layout/layout.component';
+
+/**
+ * 路由（前端 SPEC 第 3 節）。
+ * 登入頁在外框之外；其他頁面都在 LayoutComponent 底下，先經過 authGuard 確認已登入，
+ * 再用 roleGuard 檢查角色。
+ */
 export const routes: Routes = [
   {
     path: 'login',
@@ -7,14 +17,34 @@ export const routes: Routes = [
     title: '登入',
   },
   {
-    path: 'admin/categories',
-    // 延遲載入：使用者進到這個網址時才下載這個頁面的程式
-    loadComponent: () =>
-      import('./features/admin/category-list/category-list.component').then(
-        (m) => m.CategoryListComponent,
-      ),
-    title: '品類維護',
+    path: '',
+    component: LayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        // 首頁依角色導向：BUYER、ADMIN → 我的文案；REVIEWER → 待審核
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () => homePathOf(inject(AuthService).user()!.role),
+      },
+      {
+        path: 'admin/categories',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/admin/category-list/category-list.component').then((m) => m.CategoryListComponent),
+        title: '品類維護',
+      },
+      {
+        path: 'forbidden',
+        loadComponent: () => import('./features/forbidden/forbidden.component').then((m) => m.ForbiddenComponent),
+        title: '無權限',
+      },
+      {
+        // 其他網址：顯示「找不到頁面」（放最後，前面的路由都沒對到才會到這裡）
+        path: '**',
+        loadComponent: () => import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),
+        title: '找不到頁面',
+      },
+    ],
   },
-  // 暫時把首頁導到品類頁；做完登入功能後，改成依角色導向
-  { path: '', redirectTo: 'admin/categories', pathMatch: 'full' },
 ];
