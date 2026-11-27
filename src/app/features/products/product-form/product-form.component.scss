@@ -1,0 +1,31 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 640px;
+}
+
+.points {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 8px 0 16px;
+}
+
+.point-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.point-row mat-form-field {
+  flex: 1;
+}
+
+.next-step {
+  margin-top: 24px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #eef3ff;
+  max-width: 640px;
+}

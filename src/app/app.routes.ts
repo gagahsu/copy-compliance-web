@@ -28,6 +28,27 @@ export const routes: Routes = [
         redirectTo: () => homePathOf(inject(AuthService).user()!.role),
       },
       {
+        path: 'products',
+        canActivate: [roleGuard(['BUYER', 'ADMIN'])],
+        loadComponent: () =>
+          import('./features/products/product-list/product-list.component').then((m) => m.ProductListComponent),
+        title: '商品',
+      },
+      {
+        path: 'products/new',
+        canActivate: [roleGuard(['BUYER', 'ADMIN'])],
+        loadComponent: () =>
+          import('./features/products/product-form/product-form.component').then((m) => m.ProductFormComponent),
+        title: '新增商品',
+      },
+      {
+        path: 'products/:id/edit',
+        canActivate: [roleGuard(['BUYER', 'ADMIN'])],
+        loadComponent: () =>
+          import('./features/products/product-form/product-form.component').then((m) => m.ProductFormComponent),
+        title: '編輯商品',
+      },
+      {
         path: 'admin/categories',
         canActivate: [roleGuard(['ADMIN'])],
         loadComponent: () =>

@@ -42,3 +42,51 @@ export interface ErrorResponse {
   message: string;
   details: Record<string, string>;
 }
+
+/** 分頁回應（page 從 0 開始） */
+export interface PageResponse<T> {
+  content: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+/** 商品（GET /products/{id}） */
+export interface Product {
+  id: number;
+  categoryId: number;
+  categoryName: string;
+  name: string;
+  spec: string | null;
+  ingredients: string | null;
+  origin: string | null;
+  sellingPoints: string[];
+  channel: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** POST /products、PUT /products/{id} */
+export interface ProductRequest {
+  categoryId: number;
+  name: string;
+  spec: string | null;
+  ingredients: string | null;
+  origin: string | null;
+  sellingPoints: string[];
+  channel: string;
+}
+
+/** 文案模板（GET /templates） */
+export interface CopyTemplate {
+  id: number;
+  categoryId: number;
+  categoryName: string;
+  channel: string;
+  templateBody: string;
+  fewShotExamples: string[];
+  version: number;
+  enabled: boolean;
+}

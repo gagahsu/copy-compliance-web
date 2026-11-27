@@ -10,3 +10,27 @@ body {
 .cc-snack-error {
   --mat-snack-bar-container-color: #8c1d18;
 }
+
+/* 共用的版面小工具 */
+.cc-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cc-table-wrap {
+  overflow-x: auto;
+}
+
+.cc-error {
+  color: #b3261e;
+}
