@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, provideRouter, RouterStateSnapshot, UrlTree } f
 import { Observable, firstValueFrom, of } from 'rxjs';
 
 import { User } from '../api/models';
-import { authGuard, homePathOf, roleGuard } from './auth.guards';
+import { authGuard, homePathOf, homeRedirectGuard, roleGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 
 describe('路由守衛', () => {
@@ -46,5 +46,19 @@ describe('路由守衛', () => {
     expect(homePathOf('BUYER')).toBe('/copies');
     expect(homePathOf('REVIEWER')).toBe('/review');
     expect(homePathOf('ADMIN')).toBe('/copies');
+  });
+
+  it('首頁導向：沒登入導向 /login', async () => {
+    loginAs(null);
+    const result = await run(homeRedirectGuard);
+    expect(result.toString()).toBe('/login');
+  });
+
+  it('首頁導向：依角色導向各自的首頁', async () => {
+    loginAs({ id: 1, name: '採購', email: 'b@example.com', role: 'BUYER' });
+    expect((await run(homeRedirectGuard)).toString()).toBe('/copies');
+
+    loginAs({ id: 2, name: '主管', email: 'r@example.com', role: 'REVIEWER' });
+    expect((await run(homeRedirectGuard)).toString()).toBe('/review');
   });
 });
