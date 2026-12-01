@@ -8,7 +8,7 @@ import { CopyVersionsComponent } from './copy-versions.component';
 
 function version(no: number, text: string): VersionSummary {
   return {
-    version: { versionNo: no, title: 't', bullets: [], description: text, fullText: text, createdAt: '' },
+    version: { versionNo: no, title: 't', bullets: [], description: text, fullText: text, imagePrompt: null, createdAt: '' },
     summary: { high: no === 1 ? 1 : 0, medium: 0, hint: 0 },
   };
 }

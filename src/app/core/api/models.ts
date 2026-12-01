@@ -10,6 +10,8 @@ export interface Category {
   name: string;
   legalSummary: string | null;
   brandGuide: string | null;
+  /** 圖片風格規範：產生商品圖 prompt 時使用 */
+  imageStyleGuide: string | null;
   enabled: boolean;
 }
 
@@ -123,13 +125,14 @@ export interface RiskSummary {
   hint: number;
 }
 
-/** 文案版本內容。fullText 由後端組好，標色直接使用 */
+/** 文案版本內容。fullText 由後端組好，標色直接使用；imagePrompt 還沒產生時為 null */
 export interface VersionContent {
   versionNo: number;
   title: string;
   bullets: string[];
   description: string;
   fullText: string;
+  imagePrompt: string | null;
   createdAt: string;
 }
 
@@ -211,6 +214,8 @@ export interface CategoryRequest {
   name: string;
   legalSummary: string | null;
   brandGuide: string | null;
+  /** 圖片風格規範：產生商品圖 prompt 時使用 */
+  imageStyleGuide: string | null;
   enabled: boolean;
 }
 

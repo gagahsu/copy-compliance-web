@@ -25,7 +25,7 @@ describe('CategoryService', () => {
 
   it('list() 會 GET /api/v1/categories 並回傳品類陣列', () => {
     const fakeData: Category[] = [
-      { id: 1, code: 'FOOD', name: '食品', legalSummary: '摘要', brandGuide: null, enabled: true },
+      { id: 1, code: 'FOOD', name: '食品', legalSummary: '摘要', brandGuide: null, imageStyleGuide: null, enabled: true },
     ];
     let result: Category[] | undefined;
 

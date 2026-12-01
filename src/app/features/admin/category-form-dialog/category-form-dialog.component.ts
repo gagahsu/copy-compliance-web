@@ -31,6 +31,7 @@ export class CategoryFormDialogComponent {
     name: [this.category?.name ?? '', [Validators.required, Validators.maxLength(50)]],
     legalSummary: [this.category?.legalSummary ?? ''],
     brandGuide: [this.category?.brandGuide ?? ''],
+    imageStyleGuide: [this.category?.imageStyleGuide ?? ''],
     enabled: [this.category?.enabled ?? true],
   });
 
@@ -40,7 +41,12 @@ export class CategoryFormDialogComponent {
       return;
     }
     const v = this.form.getRawValue();
-    const request: CategoryRequest = { ...v, legalSummary: v.legalSummary || null, brandGuide: v.brandGuide || null };
+    const request: CategoryRequest = {
+      ...v,
+      legalSummary: v.legalSummary || null,
+      brandGuide: v.brandGuide || null,
+      imageStyleGuide: v.imageStyleGuide || null,
+    };
     const action = this.category
       ? this.categoryService.update(this.category.id, request)
       : this.categoryService.create(request);

@@ -54,6 +54,11 @@ export class CopyService {
     return this.http.post<CopyDetail>(`${this.url}/${id}/versions`, content);
   }
 
+  /** 依核准的定稿產生圖文 prompt（存在該版本上）；未核准時後端回 409 INVALID_STATE */
+  generateImagePrompt(id: number): Observable<CopyDetail> {
+    return this.http.post<CopyDetail>(`${this.url}/${id}/image-prompt`, {});
+  }
+
   /** 送審：有 HIGH 時後端回 422 HIGH_RISK_EXISTS */
   submit(id: number): Observable<CopyDetail> {
     return this.http.post<CopyDetail>(`${this.url}/${id}/submit`, {});

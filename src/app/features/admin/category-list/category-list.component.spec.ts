@@ -25,8 +25,8 @@ describe('CategoryListComponent', () => {
 
   it('把每個品類顯示成表格的一列', () => {
     const data: Category[] = [
-      { id: 1, code: 'FOOD', name: '食品', legalSummary: '食安法第 28 條', brandGuide: null, enabled: true },
-      { id: 2, code: 'COSMETIC', name: '化粧品', legalSummary: null, brandGuide: null, enabled: true },
+      { id: 1, code: 'FOOD', name: '食品', legalSummary: '食安法第 28 條', brandGuide: null, imageStyleGuide: null, enabled: true },
+      { id: 2, code: 'COSMETIC', name: '化粧品', legalSummary: null, brandGuide: null, imageStyleGuide: null, enabled: true },
     ];
     categoryServiceSpy.listAll.and.returnValue(of(data));
 

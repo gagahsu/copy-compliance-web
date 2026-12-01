@@ -103,3 +103,37 @@
 .waiting {
   color: #8a5a00;
 }
+
+.image-prompt {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+}
+
+.image-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.image-prompt h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.prompt-text {
+  margin: 12px 0 4px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.tip {
+  color: #5f6368;
+  font-size: 14px;
+}

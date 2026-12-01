@@ -176,6 +176,18 @@ export class CopyEditorComponent implements OnInit {
     this.submitVersion(content, `已把「${finding.matchedText}」改為「${replacement}」並重新檢核`);
   }
 
+  /** 產生圖文 prompt：只有 APPROVED 才能產生（圖上的文字必須是核准的定稿），不改變狀態 */
+  generateImagePrompt(): void {
+    this.run(this.copyService.generateImagePrompt(Number(this.id())), '已產生圖文 prompt');
+  }
+
+  copyImagePrompt(prompt: string): void {
+    navigator.clipboard
+      .writeText(prompt)
+      .then(() => this.notify.info('已複製圖文 prompt'))
+      .catch(() => this.notify.error('無法複製，請手動選取文字'));
+  }
+
   /** 送審：只有 CHECKED 且沒有 HIGH 時按鈕才能按 */
   submit(): void {
     this.run(this.copyService.submit(Number(this.id())), '已送出審核');

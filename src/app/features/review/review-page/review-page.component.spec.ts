@@ -15,7 +15,7 @@ const submitted = {
   productName: '冷泡烏龍茶包',
   source: 'IMPORTED',
   status: 'SUBMITTED',
-  currentVersion: { versionNo: 2, title: 't', bullets: ['a', 'b', 'c'], description: 'd', fullText: 't\na\nb\nc\nd', createdAt: '' },
+  currentVersion: { versionNo: 2, title: 't', bullets: ['a', 'b', 'c'], description: 'd', fullText: 't\na\nb\nc\nd', imagePrompt: null, createdAt: '' },
   check: { summary: { high: 0, medium: 0, hint: 0 }, submittable: false, findings: [] },
   reviewLogs: [],
 } as CopyDetail;

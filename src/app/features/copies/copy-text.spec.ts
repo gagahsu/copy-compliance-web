@@ -7,6 +7,7 @@ const version: VersionContent = {
   bullets: ['１００％台灣茶', '冷熱皆宜', '方便攜帶'],
   description: '每天一杯控制血壓',
   fullText: '🍵冷泡烏龍\n１００％台灣茶\n冷熱皆宜\n方便攜帶\n每天一杯控制血壓',
+  imagePrompt: null,
   createdAt: '',
 };
 

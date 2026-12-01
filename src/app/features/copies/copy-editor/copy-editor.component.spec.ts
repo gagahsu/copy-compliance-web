@@ -20,6 +20,7 @@ const detail: CopyDetail = {
     bullets: ['清香', '回甘', '方便'],
     description: '增強免疫力的好茶',
     fullText: '冷泡烏龍\n清香\n回甘\n方便\n增強免疫力的好茶',
+    imagePrompt: null,
     createdAt: '',
   },
   check: {
@@ -47,7 +48,7 @@ describe('CopyEditorComponent', () => {
   let copySpy: jasmine.SpyObj<CopyService>;
 
   beforeEach(async () => {
-    copySpy = jasmine.createSpyObj<CopyService>('CopyService', ['get', 'addVersion', 'check', 'submit', 'export']);
+    copySpy = jasmine.createSpyObj<CopyService>('CopyService', ['get', 'addVersion', 'check', 'submit', 'export', 'generateImagePrompt']);
     copySpy.get.and.returnValue(of(detail));
     await TestBed.configureTestingModule({
       imports: [CopyEditorComponent],
@@ -107,6 +108,26 @@ describe('CopyEditorComponent', () => {
     });
     fixture.componentInstance.startEdit();
     expect(fixture.componentInstance.bullets.length).toBe(4);
+  });
+
+  it('核准前不顯示產生圖文 prompt 按鈕', () => {
+    expect(fixture.nativeElement.querySelector('.image-prompt button')).toBeNull();
+  });
+
+  it('核准後產生圖文 prompt：呼叫 API 並顯示結果', () => {
+    fixture.componentInstance.copy.set({ ...detail, status: 'APPROVED' });
+    const withPrompt = {
+      ...detail,
+      status: 'APPROVED' as const,
+      currentVersion: { ...detail.currentVersion, imagePrompt: 'Oolong tea, soft light' },
+    };
+    copySpy.generateImagePrompt.and.returnValue(of(withPrompt));
+
+    fixture.componentInstance.generateImagePrompt();
+    fixture.detectChanges();
+
+    expect(copySpy.generateImagePrompt).toHaveBeenCalledWith(7);
+    expect(fixture.nativeElement.querySelector('.prompt-text').textContent).toContain('Oolong tea, soft light');
   });
 
   it('退回時在頁面頂端顯示最新一筆退回理由', () => {

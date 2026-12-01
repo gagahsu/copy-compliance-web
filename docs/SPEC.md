@@ -93,6 +93,10 @@ API 契約：`copy-compliance-api/docs/SPEC.md`（資料欄位、錯誤碼、狀
 
 狀態為 REJECTED 時，頁面頂端顯示退回理由（取最新一筆 `reviewLogs`）。
 
+**圖文 prompt 區塊**（左欄下方）
+- 狀態為 APPROVED 才顯示「產生圖文 prompt」按鈕，呼叫 `POST /copies/{id}/image-prompt`；已有 prompt 時按鈕顯示「重新產生」。其他狀態只顯示「主管核准後可產生」的說明。
+- 顯示 `currentVersion.imagePrompt` 與「複製」按鈕，並提醒使用者生成圖片後核對圖上文字。
+
 頁面底部固定顯示免責聲明。
 
 ### 4.5 版本紀錄
@@ -108,7 +112,7 @@ API 契約：`copy-compliance-api/docs/SPEC.md`（資料欄位、錯誤碼、狀
 
 ### 4.7 後台
 
-- **品類**：列表＋表單（代碼、名稱、法規摘要、品牌規範、啟用）。
+- **品類**：列表＋表單（代碼、名稱、法規摘要、品牌規範、圖片風格規範（含文字排版）、啟用）。
 - **法規規則**：依品類篩選的表格，可搜尋 pattern；新增／編輯表單；CSV 匯入（上傳後顯示成功與失敗筆數及失敗原因）。
 - **文案模板**：依品類與通路篩選；編輯 `template_body` 時顯示可用佔位符（`{{name}}`、`{{spec}}`、`{{ingredients}}`、`{{origin}}`、`{{sellingPoints}}`、`{{channel}}`）。
 

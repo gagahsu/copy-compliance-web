@@ -32,7 +32,7 @@ describe('RuleListComponent', () => {
     ruleSpy.list.and.returnValue(of([rule('A-1', '降血壓'), rule('A-22', '抗癌')]));
     const categorySpy = jasmine.createSpyObj<CategoryService>('CategoryService', ['listAll']);
     categorySpy.listAll.and.returnValue(
-      of([{ id: 1, code: 'FOOD', name: '食品', legalSummary: null, brandGuide: null, enabled: true }]),
+      of([{ id: 1, code: 'FOOD', name: '食品', legalSummary: null, brandGuide: null, imageStyleGuide: null, enabled: true }]),
     );
     await TestBed.configureTestingModule({
       imports: [RuleListComponent],

@@ -71,6 +71,29 @@
           <button mat-stroked-button type="button" (click)="startEdit()" [disabled]="busy()">編輯</button>
         }
       }
+
+      <!-- 圖文 prompt：核准後用定稿的標題與賣點產生，貼到 AI 繪圖工具一次生出含文字的商品圖 -->
+      <div class="image-prompt">
+        <div class="image-prompt-head">
+          <h2>圖文 prompt</h2>
+          @if (c.status === 'APPROVED') {
+            <button mat-stroked-button type="button" (click)="generateImagePrompt()" [disabled]="busy()">
+              {{ c.currentVersion.imagePrompt ? '重新產生' : '產生圖文 prompt' }}
+            </button>
+          }
+        </div>
+        @if (c.status !== 'APPROVED') {
+          <p class="tip">主管核准後，可以用定稿的標題與賣點產生圖文 prompt。</p>
+        } @else {
+          @if (c.currentVersion.imagePrompt; as prompt) {
+            <p class="prompt-text">{{ prompt }}</p>
+            <button mat-button type="button" (click)="copyImagePrompt(prompt)">複製</button>
+            <p class="tip">生成圖片後請核對圖上的文字：繪圖工具偶爾會寫錯字或多加文字。</p>
+          } @else {
+            <p class="tip">依定稿與品類的圖片風格規範產生，貼到 AI 繪圖工具就能生出含標題與賣點的商品圖。</p>
+          }
+        }
+      </div>
     </section>
 
     <section class="right">
