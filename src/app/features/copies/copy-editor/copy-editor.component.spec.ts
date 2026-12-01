@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -77,6 +77,36 @@ describe('CopyEditorComponent', () => {
       bullets: ['清香', '回甘', '方便'],
       description: '營養補給的好茶',
     });
+  });
+
+  it('修改這裡：打開編輯表單並選取命中的文字', fakeAsync(() => {
+    fixture.componentInstance.editAt(detail.check!.findings[0]);
+    fixture.detectChanges();
+    tick();
+
+    const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector('#edit-description');
+    expect(document.activeElement).toBe(textarea);
+    expect(textarea.value.slice(textarea.selectionStart, textarea.selectionEnd)).toBe('增強免疫力');
+  }));
+
+  it('套用例句：換掉選取的文字，還沒存成新版本', fakeAsync(() => {
+    fixture.componentInstance.editAt(detail.check!.findings[0]);
+    fixture.detectChanges();
+    tick();
+
+    fixture.componentInstance.useExample('營養補給');
+    tick();
+    expect(fixture.componentInstance.form.controls.description.value).toBe('營養補給的好茶');
+    expect(copySpy.addVersion).not.toHaveBeenCalled();
+  }));
+
+  it('賣點不是 3 點時也能進入編輯', () => {
+    fixture.componentInstance.copy.set({
+      ...detail,
+      currentVersion: { ...detail.currentVersion, bullets: ['清香', '回甘', '方便', '好喝'] },
+    });
+    fixture.componentInstance.startEdit();
+    expect(fixture.componentInstance.bullets.length).toBe(4);
   });
 
   it('退回時在頁面頂端顯示最新一筆退回理由', () => {

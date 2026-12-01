@@ -51,3 +51,13 @@ dd {
 .empty {
   color: #1d7a3e;
 }
+
+.examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #5f6368;
+}

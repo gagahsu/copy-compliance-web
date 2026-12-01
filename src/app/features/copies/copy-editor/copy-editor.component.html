@@ -56,7 +56,7 @@
           </mat-form-field>
           <div class="cc-actions">
             <button mat-flat-button type="submit" [disabled]="busy()">儲存新版本</button>
-            <button mat-button type="button" (click)="editing.set(false)">取消</button>
+            <button mat-button type="button" (click)="stopEdit()">取消</button>
           </div>
         </form>
       } @else {
@@ -80,9 +80,12 @@
         [activeFindingId]="activeFindingId()"
         [readonly]="!editable()"
         [busy]="busy()"
+        [editing]="editing()"
+        [editingFindingId]="editingFindingId()"
         (selectFinding)="selectFinding($event)"
         (adopt)="adoptSuggestion($event)"
-        (copySuggestion)="copySuggestion($event)" />
+        (editAt)="editAt($event)"
+        (useExample)="useExample($event)" />
     </section>
   </div>
 

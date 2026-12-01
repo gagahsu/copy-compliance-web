@@ -19,13 +19,26 @@
           <dd>{{ f.suggestion }}</dd>
         }
       </dl>
-      @if (!readonly() && f.suggestion) {
-        @if (canAdopt(f)) {
+      @if (!readonly()) {
+        <!-- 編輯中不提供「採用建議」：它會直接存新版本，蓋掉表單裡還沒儲存的修改 -->
+        @if (!editing() && canAdopt(f)) {
           <button mat-stroked-button type="button" [disabled]="busy()" (click)="adopt.emit(f); $event.stopPropagation()">
             採用建議
           </button>
         } @else {
-          <button mat-button type="button" (click)="copySuggestion.emit(f); $event.stopPropagation()">複製建議</button>
+          <button mat-button type="button" [disabled]="busy()" (click)="editAt.emit(f); $event.stopPropagation()">
+            修改這裡
+          </button>
+        }
+        @if (f.id === editingFindingId() && examplesOf(f).length > 0) {
+          <div class="examples">
+            <span>套用例句：</span>
+            @for (example of examplesOf(f); track example) {
+              <button mat-stroked-button type="button" (click)="useExample.emit(example); $event.stopPropagation()">
+                {{ example }}
+              </button>
+            }
+          </div>
         }
       }
     </li>

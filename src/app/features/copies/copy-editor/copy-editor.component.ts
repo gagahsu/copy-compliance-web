@@ -13,7 +13,7 @@ import { NotificationService } from '../../../core/notify/notification.service';
 import { DisclaimerComponent } from '../../../shared/disclaimer/disclaimer.component';
 import { HighlightedTextComponent } from '../../../shared/highlighted-text/highlighted-text.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
-import { applyReplacement, extractReplacement } from '../copy-text';
+import { applyReplacement, extractReplacement, locateFinding } from '../copy-text';
 import { FindingListComponent } from '../finding-list/finding-list.component';
 
 /**
@@ -48,6 +48,10 @@ export class CopyEditorComponent implements OnInit {
   readonly copy = signal<CopyDetail | null>(null);
   readonly activeFindingId = signal<number | null>(null);
   readonly editing = signal(false);
+  /** 按「修改這裡」正在改的 finding；右欄會在它底下顯示例句按鈕 */
+  readonly editingFindingId = signal<number | null>(null);
+  /** 正在改的欄位：0 = 標題、1～n = 賣點、最後一個 = 描述 */
+  private editField: number | null = null;
   readonly busy = signal(false);
 
   readonly findings = computed(() => this.copy()?.check?.findings ?? []);
@@ -85,8 +89,68 @@ export class CopyEditorComponent implements OnInit {
 
   startEdit(): void {
     const version = this.copy()!.currentVersion;
+    // 匯入的文案賣點數量不一定是 3 點，依版本內容重建賣點欄位，setValue 才不會因為數量不同而出錯
+    this.bullets.clear();
+    version.bullets.forEach(() =>
+      this.bullets.push(this.fb.control('', [Validators.required, Validators.maxLength(100)])),
+    );
     this.form.setValue({ title: version.title, bullets: version.bullets, description: version.description });
     this.editing.set(true);
+  }
+
+  stopEdit(): void {
+    this.editing.set(false);
+    this.editingFindingId.set(null);
+    this.editField = null;
+  }
+
+  /**
+   * 修改這裡：打開編輯表單，游標跳到命中的欄位並選取命中的文字，使用者直接打字就能覆蓋。
+   * 已經在編輯時不重設表單，保留還沒儲存的修改。
+   */
+  editAt(finding: Finding): void {
+    const version = this.copy()!.currentVersion;
+    if (!this.editing()) {
+      this.startEdit();
+    }
+    const range = locateFinding(version, finding);
+    this.activeFindingId.set(finding.id);
+    this.editingFindingId.set(finding.id);
+    this.editField = range ? range.field : 0;
+
+    // 等 Angular 把表單畫出來，才找得到輸入框
+    setTimeout(() => {
+      const element = this.fieldElement(this.editField!);
+      if (!element) {
+        return;
+      }
+      // 欄位還沒改過就用後端算好的位置；改過了就用文字重新找
+      const original = [version.title, ...version.bullets, version.description][this.editField!];
+      let start = range && element.value === original ? range.start : element.value.indexOf(finding.matchedText);
+      let end = start + finding.matchedText.length;
+      if (start < 0) {
+        start = end = element.value.length; // 找不到（已經改掉了）：游標放在最後
+      }
+      element.focus();
+      element.setSelectionRange(start, end);
+    });
+  }
+
+  /** 點例句按鈕：用例句換掉目前選取的文字，再選取例句，想換另一個例句時可以直接再點 */
+  useExample(example: string): void {
+    if (this.editField === null) {
+      return;
+    }
+    const element = this.fieldElement(this.editField);
+    const control = this.fieldControl(this.editField);
+    const value = control.value;
+    const start = element?.selectionStart ?? value.length;
+    const end = element?.selectionEnd ?? value.length;
+    control.setValue(value.slice(0, start) + example + value.slice(end));
+    setTimeout(() => {
+      element?.focus();
+      element?.setSelectionRange(start, start + example.length);
+    });
   }
 
   saveVersion(): void {
@@ -106,7 +170,7 @@ export class CopyEditorComponent implements OnInit {
     const replacement = extractReplacement(finding.suggestion);
     const content = replacement ? applyReplacement(this.copy()!.currentVersion, finding, replacement) : null;
     if (!content) {
-      this.copySuggestion(finding);
+      this.editAt(finding); // 跨欄位無法自動替換，改成手動修改
       return;
     }
     this.submitVersion(content, `已把「${finding.matchedText}」改為「${replacement}」並重新檢核`);
@@ -129,15 +193,30 @@ export class CopyEditorComponent implements OnInit {
     });
   }
 
-  copySuggestion(finding: Finding): void {
-    navigator.clipboard
-      .writeText(finding.suggestion ?? '')
-      .then(() => this.notify.info('已複製改寫建議'))
-      .catch(() => this.notify.error('無法複製，請手動選取文字'));
+  private submitVersion(content: CopyContent, message: string): void {
+    this.run(this.copyService.addVersion(Number(this.id()), content), message, () => this.stopEdit());
   }
 
-  private submitVersion(content: CopyContent, message: string): void {
-    this.run(this.copyService.addVersion(Number(this.id()), content), message, () => this.editing.set(false));
+  /** 欄位編號對應的表單控制項 */
+  private fieldControl(field: number): FormControl<string> {
+    if (field === 0) {
+      return this.form.controls.title;
+    }
+    if (field === this.bullets.length + 1) {
+      return this.form.controls.description;
+    }
+    return this.bullets.at(field - 1);
+  }
+
+  /** 欄位編號對應的輸入框（id 寫在 html 樣板裡） */
+  private fieldElement(field: number): HTMLInputElement | HTMLTextAreaElement | null {
+    let id = 'edit-bullet-' + (field - 1);
+    if (field === 0) {
+      id = 'edit-title';
+    } else if (field === this.bullets.length + 1) {
+      id = 'edit-description';
+    }
+    return document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
   }
 
   /** 執行會改變文案的動作：期間按鈕停用，成功後更新畫面；狀態衝突時重新載入 */
