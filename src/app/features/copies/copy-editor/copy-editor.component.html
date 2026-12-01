@@ -1,0 +1,114 @@
+@if (copy(); as c) {
+  <div class="cc-page-header">
+    <h1>{{ c.productName }}</h1>
+    <a mat-button [routerLink]="['/copies', c.id, 'versions']">版本紀錄</a>
+  </div>
+
+  @if (rejectReason(); as reason) {
+    <div class="banner reject" role="alert">
+      <strong>主管退回：</strong>{{ reason }}
+      <span>請修改後儲存新版本，再重新送審。</span>
+    </div>
+  }
+
+  <div class="columns">
+    <section class="left">
+      <div class="status-bar">
+        <cc-status-badge [status]="c.status" />
+        <span>第 {{ c.currentVersion.versionNo }} 版</span>
+        <span>{{ c.source === 'GENERATED' ? 'AI 生成' : '匯入' }}</span>
+      </div>
+
+      @if (c.check; as check) {
+        <div class="summary">
+          <span class="chip high">高風險 {{ check.summary.high }}</span>
+          <span class="chip medium">中風險 {{ check.summary.medium }}</span>
+          <span class="chip hint">提示 {{ check.summary.hint }}</span>
+        </div>
+      } @else {
+        <p class="banner">這個版本還沒完成檢核，請按「重新檢核」。</p>
+      }
+
+      @if (editing()) {
+        <form class="edit-form" [formGroup]="form" (ngSubmit)="saveVersion()">
+          <mat-form-field appearance="outline">
+            <mat-label>標題</mat-label>
+            <input matInput id="edit-title" formControlName="title" />
+            @if (form.controls.title.hasError('required')) {
+              <mat-error>請輸入標題</mat-error>
+            }
+          </mat-form-field>
+          @for (bullet of bullets.controls; track $index; let i = $index) {
+            <mat-form-field appearance="outline">
+              <mat-label>賣點 {{ i + 1 }}</mat-label>
+              <input matInput [id]="'edit-bullet-' + i" [formControl]="bullet" />
+              @if (bullet.hasError('required')) {
+                <mat-error>賣點不可空白</mat-error>
+              }
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>描述</mat-label>
+            <textarea matInput id="edit-description" formControlName="description" rows="8"></textarea>
+            @if (form.controls.description.hasError('required')) {
+              <mat-error>請輸入描述</mat-error>
+            }
+          </mat-form-field>
+          <div class="cc-actions">
+            <button mat-flat-button type="submit" [disabled]="busy()">儲存新版本</button>
+            <button mat-button type="button" (click)="editing.set(false)">取消</button>
+          </div>
+        </form>
+      } @else {
+        <div class="text-box">
+          <cc-highlighted-text
+            [text]="c.currentVersion.fullText"
+            [findings]="findings()"
+            [activeFindingId]="activeFindingId()"
+            (findingClick)="selectFinding($event)" />
+        </div>
+        @if (editable()) {
+          <button mat-stroked-button type="button" (click)="startEdit()" [disabled]="busy()">編輯</button>
+        }
+      }
+    </section>
+
+    <section class="right">
+      <h2>檢核結果</h2>
+      <cc-finding-list
+        [findings]="findings()"
+        [activeFindingId]="activeFindingId()"
+        [readonly]="!editable()"
+        [busy]="busy()"
+        (selectFinding)="selectFinding($event)"
+        (adopt)="adoptSuggestion($event)"
+        (copySuggestion)="copySuggestion($event)" />
+    </section>
+  </div>
+
+  <div class="action-bar cc-actions">
+    @if (c.status === 'DRAFT') {
+      <button mat-flat-button type="button" (click)="recheck()" [disabled]="busy()">重新檢核</button>
+    }
+    @if (c.status === 'CHECKED') {
+      <!-- disabled 的按鈕不會觸發 tooltip，所以把 tooltip 放在外層 span -->
+      <span [matTooltip]="c.check?.submittable ? '' : '仍有高風險詞句，需修改後才能送審'">
+        <button mat-flat-button type="button" (click)="submit()" [disabled]="busy() || !c.check?.submittable">
+          送審
+        </button>
+      </span>
+    }
+    @if (c.status === 'SUBMITTED') {
+      <span class="waiting">審核中，請等待主管核准。</span>
+    }
+    @if (c.status === 'APPROVED') {
+      <button mat-flat-button type="button" [matMenuTriggerFor]="exportMenu">匯出</button>
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item type="button" (click)="exportFile('txt')">純文字（.txt）</button>
+        <button mat-menu-item type="button" (click)="exportFile('csv')">試算表（.csv）</button>
+      </mat-menu>
+    }
+  </div>
+
+  <cc-disclaimer />
+}

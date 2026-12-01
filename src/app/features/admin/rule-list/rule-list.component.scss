@@ -1,0 +1,46 @@
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.tip {
+  color: #5f6368;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.result {
+  background: #eef3ff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}
+
+/* 用 label 包住 file input，看起來像按鈕 */
+.upload {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  height: 40px;
+  border: 1px solid #79747e;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.upload:focus-within {
+  outline: 2px solid #1a5fb4;
+}
+
+code {
+  font-size: 13px;
+}

@@ -1,0 +1,16 @@
+.row {
+  cursor: pointer;
+}
+
+.row:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.risk {
+  font-variant-numeric: tabular-nums;
+}
+
+.tip {
+  color: #5f6368;
+  font-size: 14px;
+}

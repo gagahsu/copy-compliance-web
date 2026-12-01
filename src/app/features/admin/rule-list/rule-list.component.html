@@ -1,0 +1,74 @@
+<div class="cc-page-header">
+  <h1>法規規則</h1>
+  <div class="cc-actions">
+    <label class="upload mat-mdc-button-base">
+      <input id="rule-csv" type="file" accept=".csv,text/csv" (change)="onCsvSelected($event)" />
+      <span>CSV 匯入</span>
+    </label>
+    <button mat-flat-button type="button" (click)="openForm(null)">新增規則</button>
+  </div>
+</div>
+<p class="tip">CSV 欄位：rule_code,category_code,match_type,pattern,risk_level,legal_basis,reason,suggestion（第一行為標題）</p>
+
+@if (importResult(); as r) {
+  <div class="result" role="status">
+    匯入完成：成功 {{ r.successCount }} 筆，失敗 {{ r.failureCount }} 筆。
+    @if (r.failures.length > 0) {
+      <ul>
+        @for (f of r.failures; track f.line) {
+          <li>第 {{ f.line }} 行：{{ f.reason }}</li>
+        }
+      </ul>
+    }
+  </div>
+}
+
+<div class="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>品類</mat-label>
+    <mat-select id="rule-filter-category" [value]="categoryId()" (selectionChange)="changeCategory($event.value)">
+      @for (c of categories(); track c.id) {
+        <mat-option [value]="c.id">{{ c.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>搜尋比對內容</mat-label>
+    <input matInput id="rule-filter-keyword" [value]="keyword()" (input)="keyword.set($any($event.target).value)" />
+  </mat-form-field>
+</div>
+
+<div class="cc-table-wrap">
+  <table mat-table [dataSource]="filtered()">
+    <ng-container matColumnDef="ruleCode">
+      <th mat-header-cell *matHeaderCellDef>代碼</th>
+      <td mat-cell *matCellDef="let r">{{ r.ruleCode }}</td>
+    </ng-container>
+    <ng-container matColumnDef="matchType">
+      <th mat-header-cell *matHeaderCellDef>方式</th>
+      <td mat-cell *matCellDef="let r">{{ r.matchType }}</td>
+    </ng-container>
+    <ng-container matColumnDef="pattern">
+      <th mat-header-cell *matHeaderCellDef>比對內容</th>
+      <td mat-cell *matCellDef="let r"><code>{{ r.pattern }}</code></td>
+    </ng-container>
+    <ng-container matColumnDef="riskLevel">
+      <th mat-header-cell *matHeaderCellDef>等級</th>
+      <td mat-cell *matCellDef="let r">{{ r.riskLevel }}</td>
+    </ng-container>
+    <ng-container matColumnDef="legalBasis">
+      <th mat-header-cell *matHeaderCellDef>條文依據</th>
+      <td mat-cell *matCellDef="let r">{{ r.legalBasis }}</td>
+    </ng-container>
+    <ng-container matColumnDef="enabled">
+      <th mat-header-cell *matHeaderCellDef>狀態</th>
+      <td mat-cell *matCellDef="let r">{{ r.enabled ? '啟用' : '停用' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let r"><button mat-button type="button" (click)="openForm(r)">編輯</button></td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  </table>
+</div>

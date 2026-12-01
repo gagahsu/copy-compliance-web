@@ -1,0 +1,46 @@
+@if (copy(); as c) {
+  <div class="cc-page-header">
+    <h1>審核：{{ c.productName }}</h1>
+    <div class="cc-actions">
+      <a mat-button [routerLink]="['/copies', c.id, 'versions']">版本紀錄</a>
+      <a mat-button routerLink="/review">回待審清單</a>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <cc-status-badge [status]="c.status" />
+    <span>第 {{ c.currentVersion.versionNo }} 版</span>
+    @if (c.check; as check) {
+      <span>高 {{ check.summary.high }}／中 {{ check.summary.medium }}／提示 {{ check.summary.hint }}</span>
+    }
+  </div>
+
+  <div class="columns">
+    <section class="text-box">
+      <cc-highlighted-text
+        [text]="c.currentVersion.fullText"
+        [findings]="findings()"
+        [activeFindingId]="activeFindingId()"
+        (findingClick)="selectFinding($event)" />
+    </section>
+    <section>
+      <h2>檢核結果</h2>
+      <cc-finding-list
+        [findings]="findings()"
+        [activeFindingId]="activeFindingId()"
+        [readonly]="true"
+        (selectFinding)="selectFinding($event)" />
+    </section>
+  </div>
+
+  @if (c.status === 'SUBMITTED') {
+    <div class="action-bar cc-actions">
+      <button mat-flat-button type="button" (click)="approve()" [disabled]="busy()">核准</button>
+      <button mat-stroked-button type="button" (click)="reject()" [disabled]="busy()">退回</button>
+    </div>
+  } @else {
+    <p>這份文案目前不是「審核中」，不能審核。</p>
+  }
+
+  <cc-disclaimer />
+}

@@ -1,0 +1,49 @@
+<div class="cc-page-header">
+  <h1>版本紀錄</h1>
+  <a mat-button [routerLink]="['/copies', id()]">回文案</a>
+</div>
+
+<div class="cc-table-wrap">
+  <table class="versions">
+    <thead>
+      <tr>
+        <th>比較</th>
+        <th>版本</th>
+        <th>建立時間</th>
+        <th>高風險</th>
+        <th>中風險</th>
+        <th>提示</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (v of versions(); track v.version.versionNo) {
+        <tr>
+          <td>
+            <mat-checkbox
+              [checked]="isSelected(v.version.versionNo)"
+              (change)="toggle(v.version.versionNo)"
+              [aria-label]="'比較第 ' + v.version.versionNo + ' 版'" />
+          </td>
+          <td>第 {{ v.version.versionNo }} 版</td>
+          <td>{{ v.version.createdAt | date: 'yyyy/MM/dd HH:mm' }}</td>
+          <td class="num">{{ v.summary.high }}</td>
+          <td class="num">{{ v.summary.medium }}</td>
+          <td class="num">{{ v.summary.hint }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (compared().length === 2) {
+  <div class="compare">
+    @for (v of compared(); track v.version.versionNo) {
+      <section>
+        <h2>第 {{ v.version.versionNo }} 版</h2>
+        <p class="text">{{ v.version.fullText }}</p>
+      </section>
+    }
+  </div>
+} @else {
+  <p class="tip">勾選兩個版本即可並排比較。</p>
+}
