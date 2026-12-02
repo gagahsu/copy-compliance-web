@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { CopyService } from '../../../core/api/copy.service';
-import { CopyDetail } from '../../../core/api/models';
+import { CopyDetail, Finding } from '../../../core/api/models';
 import { NotificationService } from '../../../core/notify/notification.service';
 import { CopyEditorComponent } from './copy-editor.component';
 
@@ -21,6 +21,8 @@ const detail: CopyDetail = {
     description: '增強免疫力的好茶',
     fullText: '冷泡烏龍\n清香\n回甘\n方便\n增強免疫力的好茶',
     imagePrompt: null,
+    hasImage: false,
+    imageText: null,
     createdAt: '',
   },
   check: {
@@ -33,6 +35,7 @@ const detail: CopyDetail = {
         start: 14,
         end: 19,
         riskLevel: 'MEDIUM',
+        source: 'TEXT',
         detector: 'RULE',
         legalBasis: '準則第 4 條',
         reason: '易生誤解',
@@ -48,8 +51,19 @@ describe('CopyEditorComponent', () => {
   let copySpy: jasmine.SpyObj<CopyService>;
 
   beforeEach(async () => {
-    copySpy = jasmine.createSpyObj<CopyService>('CopyService', ['get', 'addVersion', 'check', 'submit', 'export', 'generateImagePrompt']);
+    copySpy = jasmine.createSpyObj<CopyService>('CopyService', [
+      'get',
+      'addVersion',
+      'check',
+      'submit',
+      'export',
+      'generateImagePrompt',
+      'uploadImage',
+      'removeImage',
+      'image',
+    ]);
     copySpy.get.and.returnValue(of(detail));
+    copySpy.image.and.returnValue(of(new Blob(['png'], { type: 'image/png' })));
     await TestBed.configureTestingModule({
       imports: [CopyEditorComponent],
       providers: [
@@ -128,6 +142,61 @@ describe('CopyEditorComponent', () => {
 
     expect(copySpy.generateImagePrompt).toHaveBeenCalledWith(7);
     expect(fixture.nativeElement.querySelector('.prompt-text').textContent).toContain('Oolong tea, soft light');
+  });
+
+  it('附圖時：圖片的結果不標在文案上；清單標示「圖片畫面」，不提供改字按鈕', () => {
+    const element: Finding = {
+      ...detail.check!.findings[0],
+      id: 32,
+      matchedText: '穿白袍的醫師',
+      start: 0,
+      end: 0,
+      riskLevel: 'HIGH',
+      source: 'IMAGE_ELEMENT',
+      detector: 'LLM',
+    };
+    fixture.componentInstance.copy.set({
+      ...detail,
+      currentVersion: { ...detail.currentVersion, hasImage: true, imageText: '' },
+      check: { ...detail.check!, findings: [element, ...detail.check!.findings] },
+    });
+    fixture.detectChanges();
+
+    // 文案上只標文案的結果（位置 0～0 的圖片結果不能套到 fullText 上）
+    const risks = fixture.nativeElement.querySelectorAll('.text-box cc-highlighted-text .risk');
+    expect(Array.from<HTMLElement>(risks).map((r) => r.textContent)).toEqual(['增強免疫力']);
+
+    // 清單：文案的結果在前，圖片的在後；圖片的只有說明，沒有按鈕
+    const items = fixture.nativeElement.querySelectorAll('cc-finding-list li');
+    expect(items[0].textContent).toContain('增強免疫力');
+    expect(items[1].querySelector('.source').textContent).toBe('圖片畫面');
+    expect(items[1].querySelector('button')).toBeNull();
+    expect(items[1].textContent).toContain('請換一張');
+  });
+
+  it('上傳商品圖：呼叫 API 並顯示新版本', () => {
+    const file = new File(['png'], 'tea.png', { type: 'image/png' });
+    copySpy.uploadImage.and.returnValue(
+      of({ ...detail, currentVersion: { ...detail.currentVersion, versionNo: 2, hasImage: true, imageText: '' } }),
+    );
+
+    fixture.componentInstance.uploadImage(file);
+    fixture.detectChanges();
+
+    expect(copySpy.uploadImage).toHaveBeenCalledWith(7, file);
+    expect(fixture.nativeElement.querySelector('cc-copy-image img.preview')).not.toBeNull();
+  });
+
+  it('編輯文字時不能換圖（上傳會用已儲存的文字，表單裡的修改會不見）', () => {
+    const uploadButton = () =>
+      Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('cc-copy-image button')).find((b) =>
+        b.textContent?.includes('上傳商品圖'),
+      );
+    expect(uploadButton()).toBeDefined();
+
+    fixture.componentInstance.startEdit();
+    fixture.detectChanges();
+    expect(uploadButton()).toBeUndefined();
   });
 
   it('退回時在頁面頂端顯示最新一筆退回理由', () => {

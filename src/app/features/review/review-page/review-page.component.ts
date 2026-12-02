@@ -7,6 +7,7 @@ import { CopyService } from '../../../core/api/copy.service';
 import { CopyDetail, ReviewRequest } from '../../../core/api/models';
 import { NotificationService } from '../../../core/notify/notification.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confirm-dialog/confirm-dialog.component';
+import { CopyImageComponent } from '../../../shared/copy-image/copy-image.component';
 import { DisclaimerComponent } from '../../../shared/disclaimer/disclaimer.component';
 import { HighlightedTextComponent } from '../../../shared/highlighted-text/highlighted-text.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
@@ -19,6 +20,7 @@ import { FindingListComponent } from '../../copies/finding-list/finding-list.com
     RouterLink,
     MatButtonModule,
     HighlightedTextComponent,
+    CopyImageComponent,
     FindingListComponent,
     StatusBadgeComponent,
     DisclaimerComponent,
@@ -37,6 +39,9 @@ export class ReviewPageComponent implements OnInit {
   readonly activeFindingId = signal<number | null>(null);
   readonly busy = signal(false);
   readonly findings = computed(() => this.copy()?.check?.findings ?? []);
+  /** 文案文字的結果（位置指向 fullText）；圖上文字的結果（位置指向 imageText） */
+  readonly textFindings = computed(() => this.findings().filter((f) => f.source === 'TEXT'));
+  readonly imageTextFindings = computed(() => this.findings().filter((f) => f.source === 'IMAGE_TEXT'));
 
   ngOnInit(): void {
     this.copyService.get(Number(this.id())).subscribe((copy) => this.copy.set(copy));

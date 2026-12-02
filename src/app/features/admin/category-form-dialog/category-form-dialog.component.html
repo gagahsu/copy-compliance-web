@@ -32,6 +32,11 @@
       <mat-label>圖片風格規範（背景、光線、構圖、禁止出現的元素）</mat-label>
       <textarea matInput id="category-image-style" formControlName="imageStyleGuide" rows="4"></textarea>
     </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>圖片檢核規範（每行：畫面元素｜風險等級｜條文依據｜理由）</mat-label>
+      <textarea matInput id="category-image-check" formControlName="imageCheckGuide" rows="4"></textarea>
+      <mat-hint>例：藥丸、針筒、醫院場景｜HIGH｜食安法第 28 條第 2 項｜以醫療意象暗示醫療效能</mat-hint>
+    </mat-form-field>
     <mat-checkbox id="category-enabled" formControlName="enabled">啟用</mat-checkbox>
   </form>
 </mat-dialog-content>
