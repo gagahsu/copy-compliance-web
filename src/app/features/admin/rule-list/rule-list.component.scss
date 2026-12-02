@@ -122,8 +122,10 @@ table {
   max-width: 280px;
 }
 
+/* 操作欄不換行：其他欄搶寬度時，「編輯」才不會斷成兩行 */
 .actions {
   text-align: end;
+  white-space: nowrap;
 }
 
 /* 中等寬度：藏條文依據 */
