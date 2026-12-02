@@ -1,31 +1,165 @@
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 640px;
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
 }
 
+.form,
+.next-step,
+.skeleton {
+  max-width: 760px;
+}
+
+.form {
+  display: grid;
+  gap: var(--cc-space-lg);
+}
+
+/* 每一區一張白卡 */
+.section {
+  margin: 0;
+
+  h2 {
+    margin-bottom: var(--cc-space-md);
+  }
+}
+
+/* 基本資料：寬的時候兩欄，窄的時候一欄 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--cc-space-sm) var(--cc-space-md);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+/* 賣點：fieldset 去掉瀏覽器預設外框，改用白卡 */
 .points {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin: 8px 0 16px;
+  border: none;
+  min-width: 0;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--cc-space-xs) var(--cc-space-sm);
+  float: left; // 讓 legend 跟一般區塊一樣排在卡片內，而不是壓在外框上
+  width: 100%;
+  margin-bottom: var(--cc-space-md);
+  padding: 0;
+}
+
+.legend-title {
+  font: var(--mat-sys-title-large);
+  font-weight: 700;
 }
 
 .point-row {
+  clear: both;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--cc-space-sm);
+}
+
+/* 序號圓點：對齊輸入框的垂直中線（輸入框高 56px） */
+.point-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 12px;
+  border-radius: var(--mat-sys-corner-full);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .point-row mat-form-field {
   flex: 1;
+  min-width: 0;
 }
 
+/* 刪除鈕：點擊區 48×48，和輸入框垂直置中 */
+.remove {
+  flex: none;
+  margin-top: 4px;
+}
+
+.points .cc-actions {
+  clear: both;
+  margin-top: var(--cc-space-sm);
+}
+
+/* 儲存成功後的下一步：綠色提示卡 */
 .next-step {
-  margin-top: 24px;
-  padding: 16px;
-  border-radius: 8px;
-  background: #eef3ff;
-  max-width: 640px;
+  box-sizing: border-box; // max-width 要包含內距，才會和上面的表單卡片一樣寬
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cc-space-md);
+  margin-top: var(--cc-space-lg);
+  padding: var(--cc-space-lg);
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--cc-success-container);
+  color: var(--cc-on-success-container);
+  box-shadow: var(--cc-shadow-md);
+
+  .cc-tip {
+    color: inherit;
+  }
+}
+
+.next-step:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.next-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+  color: var(--cc-success);
+}
+
+.next-body {
+  display: grid;
+  gap: var(--cc-space-xs);
+
+  p {
+    margin: 0;
+  }
+
+  .cc-actions {
+    margin-top: var(--cc-space-sm);
+  }
+}
+
+.next-title {
+  font: var(--mat-sys-title-medium);
+  font-weight: 700;
+}
+
+/* 手機：卡片內距縮小，讓輸入框寬一點 */
+@media (max-width: 599px) {
+  .section,
+  .next-step {
+    padding: var(--cc-space-md);
+  }
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-lg);
+}
+
+.bone-section {
+  height: 240px;
 }

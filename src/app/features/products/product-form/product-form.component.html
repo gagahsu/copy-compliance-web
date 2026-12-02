@@ -1,113 +1,192 @@
-<h1>{{ isEdit() ? '編輯商品' : '新增商品' }}</h1>
+<header class="cc-page-header">
+  <div>
+    <h1>{{ isEdit() ? '編輯商品' : '新增商品' }}</h1>
+    <p class="cc-tip subtitle">標 * 的欄位必填。賣點寫得越具體，生成的文案越貼近商品。</p>
+  </div>
+  <a mat-button routerLink="/products">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    回商品
+  </a>
+</header>
 
-<form [formGroup]="form" (ngSubmit)="save()" class="form">
-  <mat-form-field appearance="outline">
-    <mat-label>品類</mat-label>
-    <mat-select id="categoryId" formControlName="categoryId">
-      @for (c of categories(); track c.id) {
-        <mat-option [value]="c.id">{{ c.name }}</mat-option>
-      }
-    </mat-select>
-    @if (form.controls.categoryId.hasError('required')) {
-      <mat-error>請選擇品類</mat-error>
-    }
-    @if (form.controls.categoryId.getError('server'); as msg) {
-      <mat-error>{{ msg }}</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field appearance="outline">
-    <mat-label>品名</mat-label>
-    <input matInput id="name" formControlName="name" />
-    @if (form.controls.name.hasError('required')) {
-      <mat-error>請輸入品名</mat-error>
-    } @else if (form.controls.name.hasError('maxlength')) {
-      <mat-error>品名最多 100 字</mat-error>
-    }
-    @if (form.controls.name.getError('server'); as msg) {
-      <mat-error>{{ msg }}</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field appearance="outline">
-    <mat-label>規格（容量、重量）</mat-label>
-    <input matInput id="spec" formControlName="spec" />
-    @if (form.controls.spec.hasError('maxlength')) {
-      <mat-error>規格最多 200 字</mat-error>
-    }
-  </mat-form-field>
-
-  <mat-form-field appearance="outline">
-    <mat-label>成分</mat-label>
-    <textarea matInput id="ingredients" formControlName="ingredients" rows="3"></textarea>
-  </mat-form-field>
-
-  <mat-form-field appearance="outline">
-    <mat-label>產地</mat-label>
-    <input matInput id="origin" formControlName="origin" />
-    @if (form.controls.origin.hasError('maxlength')) {
-      <mat-error>產地最多 50 字</mat-error>
-    }
-  </mat-form-field>
-
-  <fieldset class="points">
-    <legend>賣點（1～5 點，每點 50 字內）</legend>
-    @for (point of sellingPoints.controls; track point; let i = $index) {
-      <div class="point-row">
-        <mat-form-field appearance="outline">
-          <mat-label>賣點 {{ i + 1 }}</mat-label>
-          <input matInput [id]="'point-' + i" [formControl]="point" />
-          @if (point.hasError('required')) {
-            <mat-error>賣點不可空白</mat-error>
-          } @else if (point.hasError('maxlength')) {
-            <mat-error>每點最多 50 字</mat-error>
-          }
-        </mat-form-field>
-        <button mat-icon-button type="button" aria-label="刪除賣點" (click)="removePoint(i)"
-          [disabled]="sellingPoints.length === 1">
-          <mat-icon>delete</mat-icon>
+@if (productLoadFailed()) {
+  <!-- 錯誤狀態：編輯時商品不存在（404）或其他 API 失敗 -->
+  <div class="cc-state cc-state--error" role="alert">
+    @if (notFound()) {
+      <mat-icon class="cc-state-icon" aria-hidden="true">search_off</mat-icon>
+      <p class="cc-state-title">找不到這個商品</p>
+      <p class="cc-tip">這個商品可能已被刪除，或網址有誤。</p>
+      <div class="cc-actions">
+        <a mat-flat-button routerLink="/products">回商品</a>
+      </div>
+    } @else {
+      <mat-icon class="cc-state-icon" aria-hidden="true">cloud_off</mat-icon>
+      <p class="cc-state-title">無法載入商品資料</p>
+      <p class="cc-tip">可能是網路不穩或伺服器暫時沒有回應，請稍後再試。</p>
+      <div class="cc-actions">
+        <button mat-flat-button type="button" (click)="loadProduct()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          重新載入
         </button>
+        <a mat-button routerLink="/products">回商品</a>
       </div>
     }
-    <button mat-stroked-button type="button" (click)="addPoint()" [disabled]="!canAddPoint()">新增賣點</button>
-    @if (form.controls.sellingPoints.getError('server'); as msg) {
-      <p class="cc-error">{{ msg }}</p>
-    }
-  </fieldset>
-
-  <mat-form-field appearance="outline">
-    <mat-label>目標通路</mat-label>
-    <mat-select id="channel" formControlName="channel">
-      @for (ch of channels(); track ch) {
-        <mat-option [value]="ch">{{ ch }}</mat-option>
-      }
-    </mat-select>
-    <mat-hint>選項來自這個品類啟用中的文案模板</mat-hint>
-    @if (form.controls.channel.hasError('required')) {
-      <mat-error>請選擇目標通路</mat-error>
-    }
-  </mat-form-field>
-
-  @for (msg of otherErrors(); track msg) {
-    <p class="cc-error" role="alert">{{ msg }}</p>
-  }
-
-  <div class="cc-actions">
-    <button mat-flat-button type="submit" [disabled]="saving()">{{ saving() ? '儲存中…' : '儲存' }}</button>
-    <a mat-button routerLink="/products">回列表</a>
   </div>
-</form>
+} @else if (!productLoaded()) {
+  <!-- 編輯時等商品資料：骨架 -->
+  <div class="skeleton" role="status" aria-label="商品資料載入中">
+    <div class="cc-bone bone-section"></div>
+    <div class="cc-bone bone-section"></div>
+  </div>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" class="form" novalidate>
+    <!-- 基本資料 -->
+    <section class="cc-card section" aria-labelledby="basic-heading">
+      <h2 id="basic-heading">基本資料</h2>
+      <div class="grid">
+        <mat-form-field appearance="outline">
+          <mat-label>品類</mat-label>
+          <mat-select id="categoryId" formControlName="categoryId">
+            @for (c of categories(); track c.id) {
+              <mat-option [value]="c.id">{{ c.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.categoryId.hasError('required')) {
+            <mat-error>請選擇品類</mat-error>
+          }
+          @if (form.controls.categoryId.getError('server'); as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          }
+        </mat-form-field>
 
-@if (saved(); as product) {
-  <section class="next-step">
-    <p>商品「{{ product.name }}」已儲存，下一步：</p>
+        <!-- 通路選項依品類而定，所以放在品類旁邊。提示文字較長，手機上會換行，用 dynamic 讓下方空間跟著長高 -->
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>目標通路</mat-label>
+          <mat-select id="channel" formControlName="channel">
+            @for (ch of channels(); track ch) {
+              <mat-option [value]="ch">{{ ch }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ channelHint() }}</mat-hint>
+          @if (form.controls.channel.hasError('required')) {
+            <mat-error>請選擇目標通路</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>品名</mat-label>
+          <input matInput id="name" formControlName="name" autocomplete="off" />
+          <mat-hint align="end">{{ form.controls.name.value.length }} / 100</mat-hint>
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>請輸入品名</mat-error>
+          } @else if (form.controls.name.hasError('maxlength')) {
+            <mat-error>品名最多 100 字</mat-error>
+          }
+          @if (form.controls.name.getError('server'); as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>規格（容量、重量）</mat-label>
+          <input matInput id="spec" formControlName="spec" autocomplete="off" />
+          <mat-hint>例如：600ml、12 包入</mat-hint>
+          @if (form.controls.spec.hasError('maxlength')) {
+            <mat-error>規格最多 200 字</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>產地</mat-label>
+          <input matInput id="origin" formControlName="origin" autocomplete="off" />
+          @if (form.controls.origin.hasError('maxlength')) {
+            <mat-error>產地最多 50 字</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full">
+          <mat-label>成分</mat-label>
+          <textarea matInput id="ingredients" formControlName="ingredients" rows="3"></textarea>
+        </mat-form-field>
+      </div>
+    </section>
+
+    <!-- 賣點：用 fieldset＋legend，螢幕閱讀器會把「賣點」念給每個欄位 -->
+    <fieldset class="cc-card section points">
+      <legend class="legend">
+        <span class="legend-title">賣點</span>
+        <span class="cc-tip">1～5 點，每點 50 字內（已填 {{ sellingPoints.length }} / {{ maxPoints }} 點）</span>
+      </legend>
+      @for (point of sellingPoints.controls; track point; let i = $index) {
+        <div class="point-row">
+          <span class="point-no" aria-hidden="true">{{ i + 1 }}</span>
+          <mat-form-field appearance="outline">
+            <mat-label>賣點 {{ i + 1 }}</mat-label>
+            <input matInput [id]="'point-' + i" [formControl]="point" autocomplete="off" />
+            <mat-hint align="end">{{ point.value.length }} / 50</mat-hint>
+            @if (point.hasError('required')) {
+              <mat-error>賣點不可空白</mat-error>
+            } @else if (point.hasError('maxlength')) {
+              <mat-error>每點最多 50 字</mat-error>
+            }
+          </mat-form-field>
+          <button
+            mat-icon-button
+            type="button"
+            class="remove"
+            [attr.aria-label]="'刪除賣點 ' + (i + 1)"
+            (click)="removePoint(i)"
+            [disabled]="sellingPoints.length === 1"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+          </button>
+        </div>
+      }
+      <div class="cc-actions">
+        <button mat-stroked-button type="button" id="add-point" (click)="addPoint()" [disabled]="!canAddPoint()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          新增賣點
+        </button>
+        @if (!canAddPoint()) {
+          <span class="cc-tip">最多 {{ maxPoints }} 點</span>
+        }
+      </div>
+      @if (form.controls.sellingPoints.getError('server'); as msg) {
+        <p class="cc-error" role="alert">{{ msg }}</p>
+      }
+    </fieldset>
+
+    @for (msg of otherErrors(); track msg) {
+      <p class="cc-error" role="alert">{{ msg }}</p>
+    }
+
     <div class="cc-actions">
-      <a mat-flat-button routerLink="/copies/new" [queryParams]="{ productId: product.id, mode: 'generate' }">
-        用模板生成文案
-      </a>
-      <a mat-stroked-button routerLink="/copies/new" [queryParams]="{ productId: product.id, mode: 'import' }">
-        匯入現成文案
-      </a>
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        <mat-icon aria-hidden="true">save</mat-icon>
+        {{ saving() ? '儲存中…' : '儲存' }}
+      </button>
+      <a mat-button routerLink="/products">取消</a>
     </div>
-  </section>
+  </form>
+
+  @if (saved(); as product) {
+    <!-- 儲存成功：把焦點移到這裡，鍵盤與螢幕閱讀器使用者才知道下一步 -->
+    <section class="next-step" id="next-step" tabindex="-1" aria-labelledby="next-step-title">
+      <mat-icon class="next-icon" aria-hidden="true">check_circle</mat-icon>
+      <div class="next-body">
+        <p class="next-title" id="next-step-title">商品「{{ product.name }}」已儲存</p>
+        <p class="cc-tip">下一步：替這個商品建立文案。</p>
+        <div class="cc-actions">
+          <a mat-flat-button routerLink="/copies/new" [queryParams]="{ productId: product.id, mode: 'generate' }">
+            <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+            用模板生成文案
+          </a>
+          <a mat-stroked-button routerLink="/copies/new" [queryParams]="{ productId: product.id, mode: 'import' }">
+            <mat-icon aria-hidden="true">content_paste</mat-icon>
+            匯入現成文案
+          </a>
+        </div>
+      </div>
+    </section>
+  }
 }

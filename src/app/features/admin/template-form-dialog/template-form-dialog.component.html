@@ -1,7 +1,16 @@
-<h2 mat-dialog-title>{{ data.template ? '編輯模板（儲存後版本 +1）' : '新增模板' }}</h2>
+<h2 mat-dialog-title>{{ data.template ? '編輯模板' : '新增模板' }}</h2>
 <mat-dialog-content>
-  <form class="form" [formGroup]="form" id="template-form" (ngSubmit)="save()">
-    <div class="row">
+  <form
+    class="cc-dialog-form"
+    [formGroup]="form"
+    id="template-form"
+    (ngSubmit)="save()"
+    novalidate
+  >
+    <p class="cc-tip">
+      標 * 的欄位必填。@if (data.template) {儲存後版本號會加 1（目前 v{{ data.template.version }}）。}
+    </p>
+    <div class="cc-dialog-row">
       <mat-form-field appearance="outline">
         <mat-label>品類</mat-label>
         <mat-select id="template-category" formControlName="categoryId">
@@ -9,52 +18,98 @@
             <mat-option [value]="c.id">{{ c.name }}</mat-option>
           }
         </mat-select>
+        @if (form.controls.categoryId.hasError('required') || form.controls.categoryId.hasError('min')) {
+          <mat-error>請選擇品類</mat-error>
+        }
+        @if (form.controls.categoryId.getError('server'); as msg) {
+          <mat-error>{{ msg }}</mat-error>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>通路</mat-label>
-        <input matInput id="template-channel" formControlName="channel" placeholder="電商" />
+        <input matInput id="template-channel" formControlName="channel" placeholder="電商" autocomplete="off" />
         @if (form.controls.channel.hasError('required')) {
           <mat-error>請輸入通路</mat-error>
+        } @else if (form.controls.channel.hasError('maxlength')) {
+          <mat-error>通路最多 30 字</mat-error>
+        }
+        @if (form.controls.channel.getError('server'); as msg) {
+          <mat-error>{{ msg }}</mat-error>
         }
       </mat-form-field>
     </div>
 
-    <p>可用的佔位符：</p>
-    <div class="placeholders">
+    <!-- 佔位符說明綁到模板內容欄位（aria-describedby），螢幕閱讀器進到欄位時會念出來 -->
+    <div class="placeholders" id="template-placeholders">
+      <span class="cc-tip">可用的佔位符（會換成商品資料）：</span>
       @for (p of placeholders; track p) {
-        <code>{{ p }}</code>
+        <code class="cc-code">{{ p }}</code>
       }
     </div>
     <mat-form-field appearance="outline">
       <mat-label>模板內容（提示詞）</mat-label>
-      <textarea matInput id="template-body" formControlName="templateBody" rows="10"></textarea>
+      <textarea
+        matInput
+        id="template-body"
+        formControlName="templateBody"
+        rows="10"
+        aria-describedby="template-placeholders"
+      ></textarea>
       @if (form.controls.templateBody.hasError('required')) {
         <mat-error>請輸入模板內容</mat-error>
       }
+      @if (form.controls.templateBody.getError('server'); as msg) {
+        <mat-error>{{ msg }}</mat-error>
+      }
     </mat-form-field>
 
-    <p>範例文案（最多 3 篇，給 AI 參考語氣與結構）：</p>
-    @for (example of examples.controls; track example; let i = $index) {
-      <div class="example">
-        <mat-form-field appearance="outline">
-          <mat-label>範例 {{ i + 1 }}</mat-label>
-          <textarea matInput [id]="'template-example-' + i" [formControl]="example" rows="5"></textarea>
-          @if (example.hasError('required')) {
-            <mat-error>範例不可空白</mat-error>
-          }
-        </mat-form-field>
-        <button mat-icon-button type="button" aria-label="刪除範例" (click)="removeExample(i)">
-          <mat-icon>delete</mat-icon>
+    <!-- 範例文案：fieldset＋legend，螢幕閱讀器會把群組名稱念給每個欄位 -->
+    <fieldset class="cc-dialog-group">
+      <legend>範例文案</legend>
+      <p class="cc-tip">選填，最多 {{ maxExamples }} 篇，給 AI 參考語氣與結構（已填 {{ examples.length }} / {{ maxExamples }} 篇）</p>
+      @for (example of examples.controls; track example; let i = $index) {
+        <div class="example">
+          <mat-form-field appearance="outline">
+            <mat-label>範例 {{ i + 1 }}</mat-label>
+            <textarea matInput [id]="'template-example-' + i" [formControl]="example" rows="5"></textarea>
+            @if (example.hasError('required')) {
+              <mat-error>範例不可空白；不需要可以刪除</mat-error>
+            }
+          </mat-form-field>
+          <button
+            mat-icon-button
+            type="button"
+            class="remove"
+            [attr.aria-label]="'刪除範例 ' + (i + 1)"
+            (click)="removeExample(i)"
+          >
+            <mat-icon aria-hidden="true">delete</mat-icon>
+          </button>
+        </div>
+      }
+      <div class="cc-actions">
+        <button mat-stroked-button type="button" id="add-example" (click)="addExample()" [disabled]="!canAddExample()">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          新增範例
         </button>
+        @if (!canAddExample()) {
+          <span class="cc-tip">最多 {{ maxExamples }} 篇</span>
+        }
       </div>
-    }
-    <div>
-      <button mat-stroked-button type="button" (click)="addExample()" [disabled]="examples.length >= 3">新增範例</button>
-    </div>
+      @if (examples.getError('server'); as msg) {
+        <p class="cc-error" role="alert">{{ msg }}</p>
+      }
+    </fieldset>
+
     <mat-checkbox id="template-enabled" formControlName="enabled">啟用</mat-checkbox>
+    @for (msg of otherErrors(); track msg) {
+      <p class="cc-error" role="alert">{{ msg }}</p>
+    }
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>取消</button>
-  <button mat-flat-button type="submit" form="template-form" [disabled]="saving()">儲存</button>
+  <button mat-flat-button type="submit" form="template-form" [disabled]="saving()">
+    {{ saving() ? '儲存中…' : '儲存' }}
+  </button>
 </mat-dialog-actions>

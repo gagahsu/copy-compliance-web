@@ -1,6 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 
 import { CopyService } from '../../../core/api/copy.service';
@@ -10,6 +13,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/confi
 import { CopyImageComponent } from '../../../shared/copy-image/copy-image.component';
 import { DisclaimerComponent } from '../../../shared/disclaimer/disclaimer.component';
 import { HighlightedTextComponent } from '../../../shared/highlighted-text/highlighted-text.component';
+import { RiskBadgeComponent } from '../../../shared/risk-badge/risk-badge.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { FindingListComponent } from '../../copies/finding-list/finding-list.component';
 
@@ -19,10 +23,13 @@ import { FindingListComponent } from '../../copies/finding-list/finding-list.com
   imports: [
     RouterLink,
     MatButtonModule,
+    MatIconModule,
+    MatProgressBarModule,
     HighlightedTextComponent,
     CopyImageComponent,
     FindingListComponent,
     StatusBadgeComponent,
+    RiskBadgeComponent,
     DisclaimerComponent,
   ],
   templateUrl: './review-page.component.html',
@@ -38,13 +45,28 @@ export class ReviewPageComponent implements OnInit {
   readonly copy = signal<CopyDetail | null>(null);
   readonly activeFindingId = signal<number | null>(null);
   readonly busy = signal(false);
+  /** API 錯誤：顯示錯誤畫面與「重新載入」 */
+  readonly loadFailed = signal(false);
+  /** 載入失敗的原因是 404（文案不存在）：錯誤畫面改說「找不到」，不提供重新載入 */
+  readonly notFound = signal(false);
   readonly findings = computed(() => this.copy()?.check?.findings ?? []);
   /** 文案文字的結果（位置指向 fullText）；圖上文字的結果（位置指向 imageText） */
   readonly textFindings = computed(() => this.findings().filter((f) => f.source === 'TEXT'));
   readonly imageTextFindings = computed(() => this.findings().filter((f) => f.source === 'IMAGE_TEXT'));
 
   ngOnInit(): void {
-    this.copyService.get(Number(this.id())).subscribe((copy) => this.copy.set(copy));
+    this.load();
+  }
+
+  load(): void {
+    this.loadFailed.set(false);
+    this.copyService.get(Number(this.id())).subscribe({
+      next: (copy) => this.copy.set(copy),
+      error: (error: HttpErrorResponse) => {
+        this.notFound.set(error.status === 404);
+        this.loadFailed.set(true);
+      },
+    });
   }
 
   selectFinding(findingId: number): void {

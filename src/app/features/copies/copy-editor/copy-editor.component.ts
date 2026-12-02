@@ -1,10 +1,12 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, Injector, OnInit, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 
 import { CopyService } from '../../../core/api/copy.service';
@@ -13,6 +15,7 @@ import { NotificationService } from '../../../core/notify/notification.service';
 import { CopyImageComponent } from '../../../shared/copy-image/copy-image.component';
 import { DisclaimerComponent } from '../../../shared/disclaimer/disclaimer.component';
 import { HighlightedTextComponent } from '../../../shared/highlighted-text/highlighted-text.component';
+import { RiskBadgeComponent } from '../../../shared/risk-badge/risk-badge.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { applyReplacement, extractReplacement, locateFinding } from '../copy-text';
 import { FindingListComponent } from '../finding-list/finding-list.component';
@@ -29,12 +32,14 @@ import { FindingListComponent } from '../finding-list/finding-list.component';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
     MatMenuModule,
-    MatTooltipModule,
+    MatProgressBarModule,
     HighlightedTextComponent,
     CopyImageComponent,
     FindingListComponent,
     StatusBadgeComponent,
+    RiskBadgeComponent,
     DisclaimerComponent,
   ],
   templateUrl: './copy-editor.component.html',
@@ -44,6 +49,7 @@ export class CopyEditorComponent implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly copyService = inject(CopyService);
   private readonly notify = inject(NotificationService);
+  private readonly injector = inject(Injector);
 
   readonly id = input.required<string>();
 
@@ -55,6 +61,10 @@ export class CopyEditorComponent implements OnInit {
   /** 正在改的欄位：0 = 標題、1～n = 賣點、最後一個 = 描述 */
   private editField: number | null = null;
   readonly busy = signal(false);
+  /** 第一次載入失敗（API 錯誤）：顯示錯誤畫面與「重新載入」 */
+  readonly loadFailed = signal(false);
+  /** 載入失敗的原因是 404（文案不存在）：錯誤畫面改說「找不到」，不提供重新載入 */
+  readonly notFound = signal(false);
 
   readonly findings = computed(() => this.copy()?.check?.findings ?? []);
   /** 文案文字的結果：位置指向 fullText，標色與「修改這裡」只能用這些 */
@@ -84,7 +94,14 @@ export class CopyEditorComponent implements OnInit {
   }
 
   load(): void {
-    this.copyService.get(Number(this.id())).subscribe((copy) => this.copy.set(copy));
+    this.loadFailed.set(false);
+    this.copyService.get(Number(this.id())).subscribe({
+      next: (copy) => this.copy.set(copy),
+      error: (error: HttpErrorResponse) => {
+        this.notFound.set(error.status === 404);
+        this.loadFailed.set(true);
+      },
+    });
   }
 
   /** 點標色片段：右欄捲動到對應的說明 */
@@ -93,7 +110,11 @@ export class CopyEditorComponent implements OnInit {
     document.getElementById('finding-' + findingId)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  startEdit(): void {
+  /**
+   * 打開編輯表單。「編輯」按鈕會跟著消失，焦點要移到標題欄，不然會掉回頁面最上方。
+   * 「修改這裡」會自己把焦點放到命中的欄位，所以傳 false。
+   */
+  startEdit(focusTitle = true): void {
     const version = this.copy()!.currentVersion;
     // 匯入的文案賣點數量不一定是 3 點，依版本內容重建賣點欄位，setValue 才不會因為數量不同而出錯
     this.bullets.clear();
@@ -102,12 +123,17 @@ export class CopyEditorComponent implements OnInit {
     );
     this.form.setValue({ title: version.title, bullets: version.bullets, description: version.description });
     this.editing.set(true);
+    if (focusTitle) {
+      this.focusLater(() => document.getElementById('edit-title')?.focus());
+    }
   }
 
+  /** 取消或儲存後關閉表單：表單消失，焦點回到「編輯」按鈕 */
   stopEdit(): void {
     this.editing.set(false);
     this.editingFindingId.set(null);
     this.editField = null;
+    this.focusLater(() => document.getElementById('edit-start')?.focus());
   }
 
   /**
@@ -117,7 +143,7 @@ export class CopyEditorComponent implements OnInit {
   editAt(finding: Finding): void {
     const version = this.copy()!.currentVersion;
     if (!this.editing()) {
-      this.startEdit();
+      this.startEdit(false);
     }
     const range = locateFinding(version, finding);
     this.activeFindingId.set(finding.id);
@@ -125,7 +151,7 @@ export class CopyEditorComponent implements OnInit {
     this.editField = range ? range.field : 0;
 
     // 等 Angular 把表單畫出來，才找得到輸入框
-    setTimeout(() => {
+    this.focusLater(() => {
       const element = this.fieldElement(this.editField!);
       if (!element) {
         return;
@@ -162,6 +188,10 @@ export class CopyEditorComponent implements OnInit {
   saveVersion(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      // 焦點移到第一個有錯的欄位，鍵盤與螢幕閱讀器使用者才知道要改哪裡
+      this.focusLater(() =>
+        document.querySelector<HTMLElement>('cc-copy-editor .edit-form .ng-invalid:is(input, textarea)')?.focus(),
+      );
       return;
     }
     this.submitVersion(this.form.getRawValue(), '已儲存新版本並重新檢核');
@@ -222,6 +252,14 @@ export class CopyEditorComponent implements OnInit {
 
   private submitVersion(content: CopyContent, message: string): void {
     this.run(this.copyService.addVersion(Number(this.id()), content), message, () => this.stopEdit());
+  }
+
+  /**
+   * 等畫面更新完再執行（例如移焦點）。不用 setTimeout：app 開了 eventCoalescing，
+   * setTimeout 執行時新元素可能還沒畫出來。
+   */
+  private focusLater(callback: () => void): void {
+    afterNextRender(callback, { injector: this.injector });
   }
 
   /** 欄位編號對應的表單控制項 */

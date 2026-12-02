@@ -1,0 +1,143 @@
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
+}
+
+.count {
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 表格卡片：當作容器，窄的時候改成堆疊排列 */
+.list {
+  container-type: inline-size;
+}
+
+.busy-slot {
+  height: 4px;
+}
+
+table {
+  min-width: 100%;
+}
+
+.row {
+  cursor: pointer;
+  transition: background-color var(--cc-motion-short) var(--cc-motion-easing);
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.title-link {
+  display: inline-block;
+  padding: var(--cc-space-sm) 0;
+  color: var(--mat-sys-on-surface);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--mat-sys-corner-extra-small);
+}
+
+.row:hover .title-link,
+.title-link:focus-visible {
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.risk {
+  padding-top: var(--cc-space-sm);
+  padding-bottom: var(--cc-space-sm);
+}
+
+.none {
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+}
+
+.mobile-label {
+  display: none;
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-sm);
+}
+
+.bone-row {
+  height: 56px;
+}
+
+/*
+ * 手機寬度（卡片 ≤ 520px）：表格改成一列一張小卡，不必左右捲動。
+ * 第一行品名＋中風險徽章，第二行送審人＋送審時間（徽章不和時間搶寬度）。
+ * 表頭藏起來；<caption> 仍留給螢幕閱讀器。
+ */
+@container (max-width: 520px) {
+  table,
+  tbody {
+    display: block;
+  }
+
+  .mat-mdc-header-row {
+    display: none;
+  }
+
+  .mobile-label {
+    display: inline;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name risk'
+      'who  time time';
+    align-items: center;
+    column-gap: var(--cc-space-sm);
+    height: auto;
+    padding: var(--cc-space-sm) var(--cc-space-md);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .row .mat-column-productName {
+    grid-area: name;
+    min-width: 0;
+  }
+
+  .row .mat-column-medium {
+    grid-area: risk;
+    justify-self: end;
+  }
+
+  .row .mat-column-createdByName {
+    grid-area: who;
+  }
+
+  .row .mat-column-updatedAt {
+    grid-area: time;
+  }
+
+  .row .mat-column-createdByName,
+  .row .mat-column-updatedAt {
+    padding-bottom: var(--cc-space-xs);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { SILENT_NOT_FOUND } from '../http/error.interceptor';
 import { API_BASE_URL } from './api.config';
 import { PageResponse, Product, ProductRequest } from './models';
 
@@ -15,8 +16,10 @@ export class ProductService {
     return this.http.get<PageResponse<Product>>(this.url, { params });
   }
 
+  /** 單一商品；404 不跳提示，由新增文案、編輯商品頁顯示「找不到這個商品」畫面 */
   get(id: number): Observable<Product> {
-    return this.http.get<Product>(`${this.url}/${id}`);
+    const context = new HttpContext().set(SILENT_NOT_FOUND, true);
+    return this.http.get<Product>(`${this.url}/${id}`, { context });
   }
 
   create(request: ProductRequest): Observable<Product> {

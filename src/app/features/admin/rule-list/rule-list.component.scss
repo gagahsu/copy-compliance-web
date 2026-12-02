@@ -1,46 +1,204 @@
-.filters {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 12px 0;
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
 }
 
-.tip {
-  color: #5f6368;
-  font-size: 13px;
+/* CSV 格式說明：預設收合，需要時再展開 */
+.csv-help {
+  margin-bottom: var(--cc-space-md);
+  padding: var(--cc-space-sm) var(--cc-space-md);
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-surface-container-lowest);
+  box-shadow: var(--cc-shadow-sm);
+
+  summary {
+    min-height: var(--cc-touch-target);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--mat-sys-primary);
+  }
+
+  p {
+    margin: var(--cc-space-sm) 0;
+  }
+}
+
+/* 匯入結果：全部成功綠色，有失敗琥珀色 */
+.result {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cc-space-sm);
+  margin-bottom: var(--cc-space-md);
+  padding: var(--cc-space-sm) var(--cc-space-sm) var(--cc-space-sm) var(--cc-space-md);
+  border-radius: var(--mat-sys-corner-medium);
+  border: 1px solid var(--cc-success);
+  background: var(--cc-success-container);
+  color: var(--cc-on-success-container);
+
+  &.has-failures {
+    border-color: var(--cc-warning);
+    background: var(--cc-warning-container);
+    color: var(--cc-on-warning-container);
+  }
+
+  ul {
+    margin: 0 0 var(--cc-space-sm);
+    padding-left: var(--cc-space-lg);
+  }
+}
+
+.result-icon {
+  flex: none;
+  margin-top: 10px;
+}
+
+.result-body {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.result {
-  background: #eef3ff;
-  border-radius: 8px;
-  padding: 10px 14px;
-  margin: 12px 0;
+.result-title {
+  margin: 10px 0 var(--cc-space-xs);
 }
 
-/* 用 label 包住 file input，看起來像按鈕 */
-.upload {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 16px;
-  height: 40px;
-  border: 1px solid #79747e;
-  border-radius: 20px;
-  cursor: pointer;
-  font-weight: 500;
+.result-close {
+  flex: none;
+  color: inherit;
 }
 
-.upload input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+.search {
+  flex-basis: 320px;
 }
 
-.upload:focus-within {
-  outline: 2px solid #1a5fb4;
+/* 已有自訂的「清除搜尋」按鈕，藏掉瀏覽器內建的 × */
+.search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-code {
-  font-size: 13px;
+/* 表格卡片當容器：依卡片寬度調整欄位 */
+.list {
+  container-type: inline-size;
+}
+
+.busy-slot {
+  height: 4px;
+}
+
+table {
+  min-width: 100%;
+}
+
+.row {
+  transition: background-color var(--cc-motion-short) var(--cc-motion-easing);
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+/* 比對內容在上，比對方式小字在下 */
+.pattern-cell {
+  padding-block: var(--cc-space-sm);
+  max-width: 320px;
+}
+
+.match-type {
+  display: block;
+  margin-top: var(--cc-space-xs);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.basis {
+  max-width: 280px;
+}
+
+.actions {
+  text-align: end;
+}
+
+/* 中等寬度：藏條文依據 */
+@container (max-width: 860px) {
+  .mat-column-legalBasis {
+    display: none;
+  }
+}
+
+/* 手機寬度（卡片 ≤ 560px）：一列一張小卡 */
+@container (max-width: 560px) {
+  table,
+  tbody {
+    display: block;
+  }
+
+  .mat-mdc-header-row {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cc-space-sm);
+    height: auto;
+    padding: var(--cc-space-md);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  // 上面 .row td 的權重比 860px 那段高，這裡再藏一次
+  .row .mat-column-legalBasis {
+    display: none;
+  }
+
+  /* 第一行：代碼＋編輯；第二行：比對內容；第三行：等級與狀態標籤 */
+  .mat-column-ruleCode {
+    flex: 1;
+  }
+
+  .actions {
+    order: 1;
+  }
+
+  .mat-column-pattern {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .mat-column-riskLevel,
+  .mat-column-enabled {
+    order: 3;
+  }
+
+  .pattern-cell {
+    max-width: none;
+  }
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-sm);
+}
+
+.bone-row {
+  height: 64px;
 }

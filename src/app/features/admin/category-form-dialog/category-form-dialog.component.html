@@ -1,46 +1,64 @@
 <h2 mat-dialog-title>{{ category ? '編輯品類' : '新增品類' }}</h2>
 <mat-dialog-content>
-  <form class="form" [formGroup]="form" id="category-form" (ngSubmit)="save()">
-    <mat-form-field appearance="outline">
-      <mat-label>代碼</mat-label>
-      <input matInput id="category-code" formControlName="code" placeholder="COSMETIC" />
-      @if (form.controls.code.hasError('required')) {
-        <mat-error>請輸入代碼</mat-error>
-      } @else if (form.controls.code.hasError('pattern')) {
-        <mat-error>只能用大寫英文、數字與底線</mat-error>
-      }
-      @if (form.controls.code.getError('server'); as msg) {
-        <mat-error>{{ msg }}</mat-error>
-      }
-    </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>名稱</mat-label>
-      <input matInput id="category-name" formControlName="name" />
-      @if (form.controls.name.hasError('required')) {
-        <mat-error>請輸入名稱</mat-error>
-      }
-    </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>法規摘要（給 AI 語意判斷與生成文案使用）</mat-label>
+  <form class="cc-dialog-form" [formGroup]="form" id="category-form" (ngSubmit)="save()" novalidate>
+    <p class="cc-tip">標 * 的欄位必填。規範文字會直接交給 AI 參考，寫得越具體越好。</p>
+    <div class="cc-dialog-row">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>代碼</mat-label>
+        <input matInput id="category-code" formControlName="code" placeholder="COSMETIC" autocomplete="off" />
+        <mat-hint>大寫英文、數字與底線</mat-hint>
+        @if (form.controls.code.hasError('required')) {
+          <mat-error>請輸入代碼</mat-error>
+        } @else if (form.controls.code.hasError('pattern')) {
+          <mat-error>只能用大寫英文、數字與底線，2～30 字</mat-error>
+        }
+        @if (form.controls.code.getError('server'); as msg) {
+          <mat-error>{{ msg }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>名稱</mat-label>
+        <input matInput id="category-name" formControlName="name" autocomplete="off" />
+        <mat-hint align="end">{{ form.controls.name.value.length }} / 50</mat-hint>
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>請輸入名稱</mat-error>
+        } @else if (form.controls.name.hasError('maxlength')) {
+          <mat-error>名稱最多 50 字</mat-error>
+        }
+        @if (form.controls.name.getError('server'); as msg) {
+          <mat-error>{{ msg }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>法規摘要</mat-label>
       <textarea matInput id="category-legal" formControlName="legalSummary" rows="5"></textarea>
+      <mat-hint>給 AI 語意判斷與生成文案使用</mat-hint>
     </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>品牌規範（語氣、字數、禁用詞）</mat-label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>品牌規範</mat-label>
       <textarea matInput id="category-brand" formControlName="brandGuide" rows="4"></textarea>
+      <mat-hint>語氣、字數、禁用詞</mat-hint>
     </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>圖片風格規範（背景、光線、構圖、禁止出現的元素）</mat-label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>圖片風格規範</mat-label>
       <textarea matInput id="category-image-style" formControlName="imageStyleGuide" rows="4"></textarea>
+      <mat-hint>背景、光線、構圖、禁止出現的元素</mat-hint>
     </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>圖片檢核規範（每行：畫面元素｜風險等級｜條文依據｜理由）</mat-label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>圖片檢核規範</mat-label>
       <textarea matInput id="category-image-check" formControlName="imageCheckGuide" rows="4"></textarea>
-      <mat-hint>例：藥丸、針筒、醫院場景｜HIGH｜食安法第 28 條第 2 項｜以醫療意象暗示醫療效能</mat-hint>
+      <mat-hint>每行一條：畫面元素｜風險等級｜條文依據｜理由。例：藥丸、針筒、醫院場景｜HIGH｜食安法第 28 條第 2 項｜以醫療意象暗示醫療效能</mat-hint>
     </mat-form-field>
     <mat-checkbox id="category-enabled" formControlName="enabled">啟用</mat-checkbox>
+    @for (msg of otherErrors(); track msg) {
+      <p class="cc-error" role="alert">{{ msg }}</p>
+    }
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button type="button" mat-dialog-close>取消</button>
-  <button mat-flat-button type="submit" form="category-form" [disabled]="saving()">儲存</button>
+  <button mat-flat-button type="submit" form="category-form" [disabled]="saving()">
+    {{ saving() ? '儲存中…' : '儲存' }}
+  </button>
 </mat-dialog-actions>

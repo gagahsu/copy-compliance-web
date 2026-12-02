@@ -6,6 +6,8 @@
       [class.hint]="f.riskLevel === 'HINT'"
       [class.active]="f.id === activeFindingId()"
       [attr.data-finding-id]="f.id"
-      [title]="labelOf(f)"
-      [attr.aria-label]="labelOf(f)"
+      [attr.aria-pressed]="f.id === activeFindingId()"
+      [matTooltip]="labelOf(f, segment.text)"
+      matTooltipShowDelay="150"
+      [attr.aria-label]="labelOf(f, segment.text)"
       (click)="findingClick.emit(f.id)">{{ segment.text }}</button>} @else {<span>{{ segment.text }}</span>}}</div>

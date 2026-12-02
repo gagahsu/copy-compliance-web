@@ -1,8 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { CopyService } from '../../../core/api/copy.service';
 import { CopyDetail } from '../../../core/api/models';
@@ -65,5 +66,30 @@ describe('ReviewPageComponent', () => {
     dialogReturns(true);
     fixture.componentInstance.approve();
     expect(copySpy.review).toHaveBeenCalledWith(7, { action: 'APPROVE', comment: null });
+  });
+
+  it('載入失敗時顯示錯誤畫面，按重新載入後再呼叫一次 API', () => {
+    // 模擬第一次載入就失敗：畫面上還沒有文案
+    fixture.componentInstance.copy.set(null);
+    copySpy.get.and.returnValue(throwError(() => new Error('network')));
+    fixture.componentInstance.load();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('無法載入這份文案');
+
+    copySpy.get.and.returnValue(of(submitted));
+    fixture.componentInstance.load();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    expect(copySpy.get).toHaveBeenCalledTimes(3);
+  });
+
+  it('文案不存在（404）時顯示「找不到這份文案」，不提供重新載入', () => {
+    fixture.componentInstance.copy.set(null);
+    copySpy.get.and.returnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
+    fixture.componentInstance.load();
+    fixture.detectChanges();
+    const alert: HTMLElement = fixture.nativeElement.querySelector('[role="alert"]');
+    expect(alert.textContent).toContain('找不到這份文案');
+    expect(alert.textContent).not.toContain('重新載入');
   });
 });

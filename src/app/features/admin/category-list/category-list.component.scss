@@ -1,5 +1,39 @@
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
+}
+
+/* 表格卡片當容器：依卡片寬度（不是螢幕寬度）調整版面 */
+.list {
+  container-type: inline-size;
+}
+
+.busy-slot {
+  height: 4px;
+}
+
 table {
-  width: 100%;
+  min-width: 100%;
+}
+
+.row {
+  transition: background-color var(--cc-motion-short) var(--cc-motion-easing);
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--mat-sys-surface-container-low);
+}
+
+/* 品類名稱在上、代碼在下 */
+.name-cell {
+  padding-block: var(--cc-space-sm);
+}
+
+.name {
+  display: block;
+  font-weight: 700;
+  margin-bottom: var(--cc-space-xs);
+  white-space: nowrap;
 }
 
 /* 法規摘要很長，只顯示前三行 */
@@ -9,10 +43,65 @@ table {
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  max-width: 560px;
-  margin: 8px 0;
+  max-width: 60ch;
+  margin: var(--cc-space-sm) 0;
 }
 
-.error {
-  color: #b3261e;
+.actions {
+  text-align: end;
+}
+
+/* 手機寬度（卡片 ≤ 560px）：一列一張小卡，表頭藏起來（<caption> 留給螢幕閱讀器） */
+@container (max-width: 560px) {
+  table,
+  tbody {
+    display: block;
+  }
+
+  .mat-mdc-header-row {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cc-space-sm);
+    height: auto;
+    padding: var(--cc-space-md);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .mat-column-name,
+  .mat-column-legalSummary {
+    flex-basis: 100%;
+  }
+
+  .summary {
+    margin: 0;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-sm);
+}
+
+.bone-row {
+  height: 72px;
 }

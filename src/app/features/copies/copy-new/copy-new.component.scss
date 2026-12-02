@@ -1,25 +1,196 @@
-.tab {
-  padding: 16px 0;
-  max-width: 640px;
+:host {
+  display: block;
+  max-width: 880px;
 }
 
-.form {
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
+}
+
+/* 商品摘要卡片 */
+.product {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cc-space-md);
+  margin-bottom: var(--cc-space-lg);
+  padding: var(--cc-space-md) var(--cc-space-lg);
+}
+
+.product-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--mat-sys-corner-medium);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.product-text {
+  display: grid;
+  flex: 1 1 200px;
+}
+
+.product-label {
+  font: var(--mat-sys-label-medium);
+  font-size: 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.product-name {
+  font: var(--mat-sys-title-large);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-sm);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-xs);
+  min-height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+/* 分頁放在白色卡片裡 */
+.tabs-card {
+  padding: var(--cc-space-sm) var(--cc-space-lg) var(--cc-space-lg);
+}
+
+.tab .cc-actions {
+  margin-top: var(--cc-space-md);
+}
+
+.tab-icon {
+  margin-right: var(--cc-space-sm);
+}
+
+.tab {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--cc-space-xs);
+  padding-top: var(--cc-space-lg);
+  max-width: 640px;
+
+  > .cc-tip {
+    margin-bottom: var(--cc-space-md);
+  }
 }
 
-.progress {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
+.bullets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-space-xs);
+  min-width: 0; // fieldset 預設 min-width: min-content，手機上會比卡片寬、右邊被切掉
+  margin: 0 0 var(--cc-space-sm);
+  padding: var(--cc-space-md) var(--cc-space-md) 0;
+  border: none;
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container-low);
 
-.progress mat-progress-bar {
-  width: 100%;
+  legend {
+    float: left;
+    margin-bottom: var(--cc-space-sm);
+    font: var(--mat-sys-title-small);
+    font-size: 1rem;
+    font-weight: 700;
+  }
 }
 
 .file {
-  font-size: 14px;
-  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-sm) var(--cc-space-md);
+  margin-bottom: var(--cc-space-md);
+}
+
+/* 提示與錯誤訊息：圖示＋文字 */
+.notice,
+.failed {
+  display: flex;
+  gap: var(--cc-space-sm);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--cc-space-md);
+  border-radius: var(--mat-sys-corner-medium);
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.notice {
+  background: var(--mat-sys-surface-container-high);
+}
+
+.failed {
+  margin-top: var(--cc-space-md);
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+/* 生成中 */
+.progress {
+  display: grid;
+  gap: var(--cc-space-sm);
+  justify-items: start;
+  padding: var(--cc-space-md);
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  mat-progress-bar {
+    width: 100%;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.form mat-progress-bar {
+  margin-bottom: var(--cc-space-md);
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-lg);
+}
+
+.bone-product {
+  height: 80px;
+}
+
+.bone-tabs {
+  height: 360px;
+}
+
+/* 手機：卡片留白縮小、分頁標籤藏圖示，兩個分頁才放得下（標籤留白在 styles.scss 的 .cc-compact-tabs） */
+@media (max-width: 599px) {
+  .product,
+  .tabs-card {
+    padding-inline: var(--cc-space-md);
+  }
+
+  .tab-icon {
+    display: none;
+  }
 }

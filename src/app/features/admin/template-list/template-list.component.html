@@ -1,56 +1,141 @@
-<div class="cc-page-header">
-  <h1>文案模板</h1>
-  <button mat-flat-button type="button" (click)="openForm(null)">新增模板</button>
-</div>
+<header class="cc-page-header">
+  <div>
+    <h1>文案模板</h1>
+    <p class="cc-tip subtitle">每個品類＋通路一份模板，生成文案時會套用。</p>
+  </div>
+  <button mat-flat-button type="button" (click)="openForm(null)">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    新增模板
+  </button>
+</header>
 
-<div class="filters">
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>品類</mat-label>
-    <mat-select id="template-filter-category" [value]="categoryId()" (selectionChange)="categoryId.set($event.value)">
-      <mat-option [value]="null">全部</mat-option>
-      @for (c of categories(); track c.id) {
-        <mat-option [value]="c.id">{{ c.name }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>通路</mat-label>
-    <mat-select id="template-filter-channel" [value]="channel()" (selectionChange)="channel.set($event.value)">
-      <mat-option [value]="null">全部</mat-option>
-      @for (ch of channels(); track ch) {
-        <mat-option [value]="ch">{{ ch }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-</div>
+@if (loadFailed()) {
+  <!-- 錯誤狀態 -->
+  <div class="cc-state cc-state--error" role="alert">
+    <mat-icon class="cc-state-icon" aria-hidden="true">cloud_off</mat-icon>
+    <p class="cc-state-title">無法取得文案模板</p>
+    <p class="cc-tip">可能是網路不穩或伺服器暫時沒有回應，請稍後再試。</p>
+    <div class="cc-actions">
+      <button mat-flat-button type="button" (click)="load()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        重新載入
+      </button>
+    </div>
+  </div>
+} @else if (!loaded()) {
+  <!-- 第一次載入：骨架 -->
+  <div class="skeleton" role="status" aria-label="模板列表載入中">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="cc-bone bone-row"></div>
+    }
+  </div>
+} @else if (templates().length === 0) {
+  <!-- 空狀態 -->
+  <div class="cc-state cc-card">
+    <mat-icon class="cc-state-icon" aria-hidden="true">description</mat-icon>
+    <p class="cc-state-title">還沒有文案模板</p>
+    <p class="cc-tip">建立模板後，就能替商品生成文案。</p>
+    <div class="cc-actions">
+      <button mat-flat-button type="button" (click)="openForm(null)">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        新增模板
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="cc-filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" floatLabel="always">
+      <mat-label>品類</mat-label>
+      <mat-select id="template-filter-category" placeholder="全部品類" [value]="categoryId()" (selectionChange)="categoryId.set($event.value)">
+        <mat-option [value]="null">全部品類</mat-option>
+        @for (c of categories(); track c.id) {
+          <mat-option [value]="c.id">{{ c.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" floatLabel="always">
+      <mat-label>通路</mat-label>
+      <mat-select id="template-filter-channel" placeholder="全部通路" [value]="channel()" (selectionChange)="channel.set($event.value)">
+        <mat-option [value]="null">全部通路</mat-option>
+        @for (ch of channels(); track ch) {
+          <mat-option [value]="ch">{{ ch }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <p class="cc-result-count" aria-live="polite">共 {{ filtered().length }} 筆</p>
+  </div>
 
-<div class="cc-table-wrap">
-  <table mat-table [dataSource]="filtered()">
-    <ng-container matColumnDef="categoryName">
-      <th mat-header-cell *matHeaderCellDef>品類</th>
-      <td mat-cell *matCellDef="let t">{{ t.categoryName }}</td>
-    </ng-container>
-    <ng-container matColumnDef="channel">
-      <th mat-header-cell *matHeaderCellDef>通路</th>
-      <td mat-cell *matCellDef="let t">{{ t.channel }}</td>
-    </ng-container>
-    <ng-container matColumnDef="templateBody">
-      <th mat-header-cell *matHeaderCellDef>模板內容</th>
-      <td mat-cell *matCellDef="let t"><div class="body">{{ t.templateBody }}</div></td>
-    </ng-container>
-    <ng-container matColumnDef="version">
-      <th mat-header-cell *matHeaderCellDef>版本</th>
-      <td mat-cell *matCellDef="let t">v{{ t.version }}</td>
-    </ng-container>
-    <ng-container matColumnDef="enabled">
-      <th mat-header-cell *matHeaderCellDef>狀態</th>
-      <td mat-cell *matCellDef="let t">{{ t.enabled ? '啟用' : '停用' }}</td>
-    </ng-container>
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef></th>
-      <td mat-cell *matCellDef="let t"><button mat-button type="button" (click)="openForm(t)">編輯</button></td>
-    </ng-container>
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-  </table>
-</div>
+  @if (filtered().length === 0) {
+    <!-- 篩選沒有結果 -->
+    <div class="cc-state cc-card">
+      <mat-icon class="cc-state-icon" aria-hidden="true">filter_alt_off</mat-icon>
+      <p class="cc-state-title">沒有符合篩選條件的模板</p>
+      <p class="cc-tip">這個品類與通路的組合還沒有模板。</p>
+      <div class="cc-actions">
+        <button mat-stroked-button type="button" (click)="clearFilters()">清除篩選</button>
+        <button mat-flat-button type="button" (click)="openForm(null)">
+          <mat-icon aria-hidden="true">add</mat-icon>
+          新增模板
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="cc-table-wrap list">
+      <div class="busy-slot">
+        @if (loading()) {
+          <mat-progress-bar mode="indeterminate" aria-label="載入中" />
+        }
+      </div>
+      <table mat-table [dataSource]="filtered()">
+        <caption class="cc-visually-hidden">文案模板列表，每列可以編輯模板</caption>
+        <ng-container matColumnDef="target">
+          <th mat-header-cell *matHeaderCellDef>品類／通路</th>
+          <td mat-cell *matCellDef="let t" class="target">
+            <span class="tag"><mat-icon aria-hidden="true">category</mat-icon>{{ t.categoryName }}</span>
+            <span class="tag"><mat-icon aria-hidden="true">storefront</mat-icon>{{ t.channel }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="templateBody">
+          <th mat-header-cell *matHeaderCellDef>模板內容</th>
+          <td mat-cell *matCellDef="let t">
+            <div class="body">{{ t.templateBody }}</div>
+            @if (t.fewShotExamples.length > 0) {
+              <span class="examples">
+                <mat-icon aria-hidden="true">format_quote</mat-icon>範例 {{ t.fewShotExamples.length }} 則
+              </span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="version">
+          <th mat-header-cell *matHeaderCellDef>版本</th>
+          <td mat-cell *matCellDef="let t" class="num">v{{ t.version }}</td>
+        </ng-container>
+        <ng-container matColumnDef="enabled">
+          <th mat-header-cell *matHeaderCellDef>狀態</th>
+          <td mat-cell *matCellDef="let t">
+            <span class="cc-enabled" [class.off]="!t.enabled">
+              <mat-icon aria-hidden="true">{{ t.enabled ? 'check_circle' : 'block' }}</mat-icon>
+              {{ t.enabled ? '啟用' : '停用' }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef><span class="cc-visually-hidden">操作</span></th>
+          <td mat-cell *matCellDef="let t" class="actions">
+            <button mat-button type="button" (click)="openForm(t)">
+              <mat-icon aria-hidden="true">edit</mat-icon>
+              編輯<span class="cc-visually-hidden">（{{ t.categoryName }}／{{ t.channel }}）</span>
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="row"
+          [class.cc-row-disabled]="!row.enabled"
+        ></tr>
+      </table>
+    </div>
+  }
+}

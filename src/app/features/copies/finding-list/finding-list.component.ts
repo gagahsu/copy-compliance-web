@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 import { Finding, FindingSource } from '../../../core/api/models';
 import { RiskBadgeComponent } from '../../../shared/risk-badge/risk-badge.component';
@@ -18,7 +19,7 @@ const SOURCE_LABELS: Record<FindingSource, string | null> = {
  */
 @Component({
   selector: 'cc-finding-list',
-  imports: [MatButtonModule, RiskBadgeComponent],
+  imports: [MatButtonModule, MatIconModule, RiskBadgeComponent],
   templateUrl: './finding-list.component.html',
   styleUrl: './finding-list.component.scss',
 })

@@ -1,0 +1,168 @@
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
+}
+
+/* 表格卡片當容器：依卡片寬度調整版面 */
+.list {
+  container-type: inline-size;
+}
+
+.busy-slot {
+  height: 4px;
+}
+
+table {
+  min-width: 100%;
+}
+
+.row {
+  transition: background-color var(--cc-motion-short) var(--cc-motion-easing);
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--mat-sys-surface-container-low);
+}
+
+/* 品類、通路兩個標籤上下排 */
+.target {
+  padding-block: var(--cc-space-sm);
+}
+
+.target .tag + .tag {
+  margin-top: var(--cc-space-xs);
+}
+
+/* 小標籤（和商品列表一致） */
+.tag {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--cc-space-xs);
+  min-height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  white-space: nowrap;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+/* 模板內容很長，只顯示前三行；保留換行 */
+.body {
+  max-width: 60ch;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: var(--cc-space-sm) 0 var(--cc-space-xs);
+}
+
+.examples {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-xs);
+  margin-bottom: var(--cc-space-sm);
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: end;
+}
+
+/* 中等寬度：藏版本 */
+@container (max-width: 760px) {
+  .mat-column-version {
+    display: none;
+  }
+}
+
+/* 手機寬度（卡片 ≤ 560px）：一列一張小卡 */
+@container (max-width: 560px) {
+  table,
+  tbody {
+    display: block;
+  }
+
+  .mat-mdc-header-row {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cc-space-sm);
+    height: auto;
+    padding: var(--cc-space-md);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  // 上面 .row td 的權重比 760px 那段高，這裡再藏一次
+  .row .mat-column-version {
+    display: none;
+  }
+
+  /* 手機上品類、通路標籤改橫排（要蓋過 .row td 的 display:block） */
+  .row td.target {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cc-space-xs);
+    flex-basis: 100%;
+  }
+
+  .target .tag + .tag {
+    margin-top: 0;
+  }
+
+  .mat-column-templateBody {
+    flex-basis: 100%;
+  }
+
+  .body {
+    margin-top: 0;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-sm);
+}
+
+.bone-row {
+  height: 96px;
+}

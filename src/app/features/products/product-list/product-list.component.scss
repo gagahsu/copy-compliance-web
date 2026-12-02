@@ -1,0 +1,134 @@
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
+}
+
+/* 表格卡片：當作容器，依卡片寬度（不是螢幕寬度）調整欄位 */
+.list {
+  container-type: inline-size;
+}
+
+.busy-slot {
+  height: 4px;
+}
+
+table {
+  min-width: 100%;
+}
+
+.row {
+  transition: background-color var(--cc-motion-short) var(--cc-motion-easing);
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.name {
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 品類、通路：小標籤（和「新增文案」頁的商品摘要一致） */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-xs);
+  min-height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  white-space: nowrap;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.actions .cc-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  padding: var(--cc-space-sm) 0;
+}
+
+/* 中等寬度：藏次要欄位 */
+@container (max-width: 860px) {
+  .mat-column-createdByName,
+  .mat-column-updatedAt {
+    display: none;
+  }
+}
+
+/*
+ * 手機寬度（卡片 ≤ 560px）：一列一張小卡，不必左右捲動。
+ * 第一行品名，第二行品類與通路標籤，第三行兩個按鈕；表頭藏起來，<caption> 仍留給螢幕閱讀器。
+ */
+@container (max-width: 560px) {
+  table,
+  tbody {
+    display: block;
+  }
+
+  .mat-mdc-header-row {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cc-space-sm);
+    height: auto;
+    padding: var(--cc-space-md);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  // 上面 .row td 的權重比 860px 那段高，這裡再藏一次
+  .row .mat-column-createdByName,
+  .row .mat-column-updatedAt {
+    display: none;
+  }
+
+  .mat-column-name,
+  .mat-column-actions {
+    flex-basis: 100%;
+  }
+
+  .actions .cc-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding: 0;
+  }
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-sm);
+}
+
+.bone-row {
+  height: 56px;
+}

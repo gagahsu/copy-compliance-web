@@ -1,42 +1,67 @@
 /* 換行字元用 pre-wrap 呈現；樣板刻意寫在同一行，避免多出空白 */
 .text {
   white-space: pre-wrap;
+  font: var(--mat-sys-body-large);
   line-height: 2;
-  font-size: 16px;
   overflow-wrap: anywhere;
 }
 
+/*
+ * 風險片段：底色＋不同底線樣式（實線／虛線／波浪線），不只靠顏色區分
+ * 違規 HIGH＝error、需注意 MEDIUM＝琥珀（--cc-warning）、提示 HINT＝琥珀波浪底線
+ */
 .risk {
   font: inherit;
+  line-height: inherit;
   color: inherit;
+  background: transparent;
   border: none;
-  padding: 0 1px;
+  padding: 0 2px;
   margin: 0;
   cursor: pointer;
-  border-radius: 3px;
+  border-radius: var(--mat-sys-corner-extra-small);
   white-space: pre-wrap;
-}
-
-.high {
-  background: var(--cc-risk-high-bg);
-}
-
-.medium {
-  background: var(--cc-risk-medium-bg);
-}
-
-/* 提示用底線，不用底色 */
-.hint {
-  background: transparent;
-  text-decoration: underline wavy var(--cc-risk-hint-line);
-  text-underline-offset: 4px;
-}
-
-.active {
-  outline: 2px solid #1a5fb4;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition:
+    background-color var(--cc-motion-short) var(--cc-motion-easing),
+    outline-color var(--cc-motion-short) var(--cc-motion-easing);
+  outline: 2px solid transparent;
   outline-offset: 1px;
 }
 
+.high {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--mat-sys-error);
+}
+
+.medium {
+  background: var(--cc-warning-container);
+  color: var(--cc-on-warning-container);
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--cc-warning);
+}
+
+.hint {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--cc-warning);
+}
+
+.risk:hover {
+  outline-color: var(--mat-sys-outline);
+}
+
+.risk:active,
+.active {
+  outline: 3px solid var(--mat-sys-primary);
+}
+
 .risk:focus-visible {
-  outline: 2px solid #1a5fb4;
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
 }
