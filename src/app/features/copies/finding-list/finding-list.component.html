@@ -2,11 +2,14 @@
   <p class="empty">沒有發現風險詞句。</p>
 }
 <ol class="list">
-  @for (f of findings(); track f.id) {
+  @for (f of ordered(); track f.id) {
     <li [id]="'finding-' + f.id" class="item" [class.active]="f.id === activeFindingId()" (click)="selectFinding.emit(f.id)">
       <div class="head">
         <cc-risk-badge [level]="f.riskLevel" />
         <strong class="matched">「{{ f.matchedText }}」</strong>
+        @if (sourceLabel(f); as label) {
+          <span class="source">{{ label }}</span>
+        }
         <span class="detector">{{ f.detector === 'RULE' ? '規則' : 'AI 判斷' }}</span>
       </div>
       <dl>
@@ -19,7 +22,9 @@
           <dd>{{ f.suggestion }}</dd>
         }
       </dl>
-      @if (!readonly()) {
+      @if (!readonly() && isImage(f)) {
+        <p class="image-tip">圖片無法直接改字，請換一張符合規範的圖片。</p>
+      } @else if (!readonly()) {
         <!-- 編輯中不提供「採用建議」：它會直接存新版本，蓋掉表單裡還沒儲存的修改 -->
         @if (!editing() && canAdopt(f)) {
           <button mat-stroked-button type="button" [disabled]="busy()" (click)="adopt.emit(f); $event.stopPropagation()">

@@ -8,6 +8,8 @@ const version: VersionContent = {
   description: '每天一杯控制血壓',
   fullText: '🍵冷泡烏龍\n１００％台灣茶\n冷熱皆宜\n方便攜帶\n每天一杯控制血壓',
   imagePrompt: null,
+  hasImage: false,
+  imageText: null,
   createdAt: '',
 };
 
@@ -18,6 +20,7 @@ function finding(start: number, end: number): Finding {
     end,
     matchedText: version.fullText.slice(start, end),
     riskLevel: 'HIGH',
+    source: 'TEXT',
     detector: 'RULE',
     legalBasis: 'x',
     reason: 'x',

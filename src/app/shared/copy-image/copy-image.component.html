@@ -1,0 +1,38 @@
+<section class="copy-image">
+  <div class="head">
+    <h2>商品圖</h2>
+    @if (editable()) {
+      <!-- 真正的檔案選擇框藏起來，用 Material 按鈕觸發，外觀才一致 -->
+      <input #picker type="file" hidden [accept]="acceptTypes" (change)="onPick(picker)" />
+      <button mat-stroked-button type="button" [disabled]="busy()" (click)="picker.click()">
+        {{ version().hasImage ? '換一張圖' : '上傳商品圖' }}
+      </button>
+      @if (version().hasImage) {
+        <button mat-button type="button" [disabled]="busy()" (click)="remove.emit()">移除圖片</button>
+      }
+    }
+  </div>
+
+  @if (version().hasImage) {
+    @if (imageUrl(); as url) {
+      <img class="preview" [src]="url" alt="商品圖" />
+    }
+    @if (version().imageText !== null) {
+      <h3>圖上文字</h3>
+      @if (version().imageText) {
+        <div class="image-text">
+          <cc-highlighted-text
+            [text]="version().imageText!"
+            [findings]="findings()"
+            [activeFindingId]="activeFindingId()"
+            (findingClick)="findingClick.emit($event)"
+          />
+        </div>
+      } @else {
+        <p class="tip">圖上沒有文字。</p>
+      }
+    }
+  } @else {
+    <p class="tip">可以附一張商品圖（JPEG、PNG、WebP，5 MB 以內），檢核時會一併檢查圖上的文字與畫面，例如醫療意象。</p>
+  }
+</section>

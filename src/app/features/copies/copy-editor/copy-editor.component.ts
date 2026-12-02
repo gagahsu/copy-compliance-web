@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 import { CopyService } from '../../../core/api/copy.service';
 import { CopyContent, CopyDetail, Finding } from '../../../core/api/models';
 import { NotificationService } from '../../../core/notify/notification.service';
+import { CopyImageComponent } from '../../../shared/copy-image/copy-image.component';
 import { DisclaimerComponent } from '../../../shared/disclaimer/disclaimer.component';
 import { HighlightedTextComponent } from '../../../shared/highlighted-text/highlighted-text.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
@@ -18,7 +19,7 @@ import { FindingListComponent } from '../finding-list/finding-list.component';
 
 /**
  * 文案編輯器（/copies/:id），前端最核心的頁面（前端 SPEC 4.4）。
- * 左欄：狀態、檢核摘要、標色檢視（或編輯表單）；右欄：檢核結果清單。
+ * 左欄：狀態、檢核摘要、標色檢視（或編輯表單）、商品圖；右欄：檢核結果清單（含圖片的結果）。
  */
 @Component({
   selector: 'cc-copy-editor',
@@ -31,6 +32,7 @@ import { FindingListComponent } from '../finding-list/finding-list.component';
     MatMenuModule,
     MatTooltipModule,
     HighlightedTextComponent,
+    CopyImageComponent,
     FindingListComponent,
     StatusBadgeComponent,
     DisclaimerComponent,
@@ -55,6 +57,10 @@ export class CopyEditorComponent implements OnInit {
   readonly busy = signal(false);
 
   readonly findings = computed(() => this.copy()?.check?.findings ?? []);
+  /** 文案文字的結果：位置指向 fullText，標色與「修改這裡」只能用這些 */
+  readonly textFindings = computed(() => this.findings().filter((f) => f.source === 'TEXT'));
+  /** 圖上文字的結果：位置指向 imageText */
+  readonly imageTextFindings = computed(() => this.findings().filter((f) => f.source === 'IMAGE_TEXT'));
   /** 可以新增版本的狀態 */
   readonly editable = computed(() => ['DRAFT', 'CHECKED', 'REJECTED'].includes(this.copy()?.status ?? ''));
   /** 退回時顯示最新一筆審核紀錄的理由 */
@@ -174,6 +180,15 @@ export class CopyEditorComponent implements OnInit {
       return;
     }
     this.submitVersion(content, `已把「${finding.matchedText}」改為「${replacement}」並重新檢核`);
+  }
+
+  /** 上傳或更換商品圖：後端以目前的文字＋新圖片建立新版本並重新檢核 */
+  uploadImage(file: File): void {
+    this.run(this.copyService.uploadImage(Number(this.id()), file), '已上傳商品圖並重新檢核');
+  }
+
+  removeImage(): void {
+    this.run(this.copyService.removeImage(Number(this.id())), '已移除商品圖並重新檢核');
   }
 
   /** 產生圖文 prompt：只有 APPROVED 才能產生（圖上的文字必須是核准的定稿），不改變狀態 */

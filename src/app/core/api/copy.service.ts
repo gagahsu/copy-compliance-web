@@ -54,6 +54,26 @@ export class CopyService {
     return this.http.post<CopyDetail>(`${this.url}/${id}/versions`, content);
   }
 
+  /**
+   * 上傳商品圖（multipart，欄位 file）：後端以目前文字＋新圖片建立新版本並自動檢核。
+   * 只收 JPEG、PNG、WebP，5 MB 以內，否則後端回 400 VALIDATION_ERROR
+   */
+  uploadImage(id: number, file: File): Observable<CopyDetail> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<CopyDetail>(`${this.url}/${id}/image`, form);
+  }
+
+  /** 移除商品圖：建立沒有圖片的新版本並自動檢核 */
+  removeImage(id: number): Observable<CopyDetail> {
+    return this.http.delete<CopyDetail>(`${this.url}/${id}/image`);
+  }
+
+  /** 下載某個版本的商品圖（要帶 token，所以用 HttpClient 取 Blob，不能直接放在 <img src>） */
+  image(id: number, versionNo: number): Observable<Blob> {
+    return this.http.get(`${this.url}/${id}/versions/${versionNo}/image`, { responseType: 'blob' });
+  }
+
   /** 依核准的定稿產生圖文 prompt（存在該版本上）；未核准時後端回 409 INVALID_STATE */
   generateImagePrompt(id: number): Observable<CopyDetail> {
     return this.http.post<CopyDetail>(`${this.url}/${id}/image-prompt`, {});

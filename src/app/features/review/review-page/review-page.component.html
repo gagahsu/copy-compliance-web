@@ -16,12 +16,22 @@
   </div>
 
   <div class="columns">
-    <section class="text-box">
-      <cc-highlighted-text
-        [text]="c.currentVersion.fullText"
-        [findings]="findings()"
-        [activeFindingId]="activeFindingId()"
-        (findingClick)="selectFinding($event)" />
+    <section>
+      <div class="text-box">
+        <cc-highlighted-text
+          [text]="c.currentVersion.fullText"
+          [findings]="textFindings()"
+          [activeFindingId]="activeFindingId()"
+          (findingClick)="selectFinding($event)" />
+      </div>
+      @if (c.currentVersion.hasImage) {
+        <cc-copy-image
+          [copyId]="c.id"
+          [version]="c.currentVersion"
+          [findings]="imageTextFindings()"
+          [activeFindingId]="activeFindingId()"
+          (findingClick)="selectFinding($event)" />
+      }
     </section>
     <section>
       <h2>檢核結果</h2>

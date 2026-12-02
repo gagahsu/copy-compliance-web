@@ -11,6 +11,7 @@ function finding(id: number, start: number, end: number, text: string, level: Fi
     end,
     matchedText: text,
     riskLevel: level,
+    source: 'TEXT',
     detector: 'RULE',
     legalBasis: '準則第 5 條',
     reason: '測試理由',

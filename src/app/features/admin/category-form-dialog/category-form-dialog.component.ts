@@ -32,6 +32,7 @@ export class CategoryFormDialogComponent {
     legalSummary: [this.category?.legalSummary ?? ''],
     brandGuide: [this.category?.brandGuide ?? ''],
     imageStyleGuide: [this.category?.imageStyleGuide ?? ''],
+    imageCheckGuide: [this.category?.imageCheckGuide ?? ''],
     enabled: [this.category?.enabled ?? true],
   });
 
@@ -46,6 +47,7 @@ export class CategoryFormDialogComponent {
       legalSummary: v.legalSummary || null,
       brandGuide: v.brandGuide || null,
       imageStyleGuide: v.imageStyleGuide || null,
+      imageCheckGuide: v.imageCheckGuide || null,
     };
     const action = this.category
       ? this.categoryService.update(this.category.id, request)

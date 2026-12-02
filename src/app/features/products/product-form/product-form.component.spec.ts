@@ -20,7 +20,7 @@ describe('ProductFormComponent', () => {
     productSpy = jasmine.createSpyObj<ProductService>('ProductService', ['create', 'update', 'get']);
     const categorySpy = jasmine.createSpyObj<CategoryService>('CategoryService', ['list']);
     categorySpy.list.and.returnValue(
-      of([{ id: 1, code: 'FOOD', name: '食品', legalSummary: null, brandGuide: null, imageStyleGuide: null, enabled: true }]),
+      of([{ id: 1, code: 'FOOD', name: '食品', legalSummary: null, brandGuide: null, imageStyleGuide: null, imageCheckGuide: null, enabled: true }]),
     );
     const templateSpy = jasmine.createSpyObj<TemplateService>('TemplateService', ['list']);
     templateSpy.list.and.returnValue(

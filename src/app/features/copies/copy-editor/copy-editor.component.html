@@ -63,7 +63,7 @@
         <div class="text-box">
           <cc-highlighted-text
             [text]="c.currentVersion.fullText"
-            [findings]="findings()"
+            [findings]="textFindings()"
             [activeFindingId]="activeFindingId()"
             (findingClick)="selectFinding($event)" />
         </div>
@@ -71,6 +71,18 @@
           <button mat-stroked-button type="button" (click)="startEdit()" [disabled]="busy()">編輯</button>
         }
       }
+
+      <!-- 編輯文字時不能換圖：上傳會用「已儲存」的文字建立新版本，表單裡還沒存的修改會不見 -->
+      <cc-copy-image
+        [copyId]="c.id"
+        [version]="c.currentVersion"
+        [findings]="imageTextFindings()"
+        [activeFindingId]="activeFindingId()"
+        [editable]="editable() && !editing()"
+        [busy]="busy()"
+        (upload)="uploadImage($event)"
+        (remove)="removeImage()"
+        (findingClick)="selectFinding($event)" />
 
       <!-- 圖文 prompt：核准後用定稿的標題與賣點產生，貼到 AI 繪圖工具一次生出含文字的商品圖 -->
       <div class="image-prompt">

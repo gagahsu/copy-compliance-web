@@ -12,6 +12,8 @@ export interface Category {
   brandGuide: string | null;
   /** 圖片風格規範：產生商品圖 prompt 時使用 */
   imageStyleGuide: string | null;
+  /** 圖片檢核規範：禁止出現的畫面元素，每行「元素｜等級｜依據｜理由」；null 時只檢核圖上文字 */
+  imageCheckGuide: string | null;
   enabled: boolean;
 }
 
@@ -99,13 +101,20 @@ export type RiskLevel = 'HIGH' | 'MEDIUM' | 'HINT';
 /** 偵測來源：RULE 規則比對、LLM AI 語意判斷 */
 export type Detector = 'RULE' | 'LLM';
 
-/** 一筆檢核結果。start、end 是 fullText 的 UTF-16 位置，end 不含 */
+/** 檢核結果出自哪裡：TEXT 文案、IMAGE_TEXT 商品圖上的文字、IMAGE_ELEMENT 商品圖的畫面元素 */
+export type FindingSource = 'TEXT' | 'IMAGE_TEXT' | 'IMAGE_ELEMENT';
+
+/**
+ * 一筆檢核結果，end 不含。start、end 依 source 而定：
+ * TEXT 是 fullText 的 UTF-16 位置、IMAGE_TEXT 是 imageText 的位置、IMAGE_ELEMENT 沒有位置（0）
+ */
 export interface Finding {
   id: number;
   matchedText: string;
   start: number;
   end: number;
   riskLevel: RiskLevel;
+  source: FindingSource;
   detector: Detector;
   legalBasis: string;
   reason: string;
@@ -125,7 +134,10 @@ export interface RiskSummary {
   hint: number;
 }
 
-/** 文案版本內容。fullText 由後端組好，標色直接使用；imagePrompt 還沒產生時為 null */
+/**
+ * 文案版本內容。fullText 由後端組好，標色直接使用；imagePrompt 還沒產生時為 null。
+ * hasImage：有沒有附商品圖（圖片本體另外下載）；imageText：檢核時讀出的圖上文字，沒有圖或還沒檢核為 null
+ */
 export interface VersionContent {
   versionNo: number;
   title: string;
@@ -133,6 +145,8 @@ export interface VersionContent {
   description: string;
   fullText: string;
   imagePrompt: string | null;
+  hasImage: boolean;
+  imageText: string | null;
   createdAt: string;
 }
 
@@ -216,6 +230,8 @@ export interface CategoryRequest {
   brandGuide: string | null;
   /** 圖片風格規範：產生商品圖 prompt 時使用 */
   imageStyleGuide: string | null;
+  /** 圖片檢核規範：禁止出現的畫面元素，每行「元素｜等級｜依據｜理由」；null 時只檢核圖上文字 */
+  imageCheckGuide: string | null;
   enabled: boolean;
 }
 
