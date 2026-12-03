@@ -1,13 +1,59 @@
-<h1>待審核</h1>
+<header class="cc-page-header">
+  <div>
+    <h1>待審核</h1>
+    <p class="cc-tip subtitle">採購人員送審的文案，點品名開啟審核頁。</p>
+  </div>
+  <!-- 沒有資料時空狀態已經說明，不再顯示「共 0 筆」 -->
+  @if (loaded() && !loadFailed() && total() > 0) {
+    <span class="count" role="status">共 {{ total() }} 筆</span>
+  }
+</header>
 
-@if (copies().length === 0) {
-  <p>目前沒有待審核的文案。</p>
+@if (loadFailed()) {
+  <!-- 錯誤狀態 -->
+  <div class="cc-state cc-state--error" role="alert">
+    <mat-icon class="cc-state-icon" aria-hidden="true">cloud_off</mat-icon>
+    <p class="cc-state-title">無法載入待審清單</p>
+    <p class="cc-tip">可能是網路不穩或伺服器暫時沒有回應，請稍後再試。</p>
+    <div class="cc-actions">
+      <button mat-flat-button type="button" (click)="load()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        重新載入
+      </button>
+    </div>
+  </div>
+} @else if (!loaded()) {
+  <!-- 第一次載入：骨架 -->
+  <div class="skeleton" role="status" aria-label="待審清單載入中">
+    @for (i of [1, 2, 3, 4, 5]; track i) {
+      <div class="cc-bone bone-row"></div>
+    }
+  </div>
+} @else if (copies().length === 0) {
+  <!-- 空狀態 -->
+  <div class="cc-state cc-card">
+    <mat-icon class="cc-state-icon" aria-hidden="true">task_alt</mat-icon>
+    <p class="cc-state-title">目前沒有待審核的文案</p>
+    <p class="cc-tip">採購人員送審後，文案會出現在這裡。</p>
+  </div>
 } @else {
-  <div class="cc-table-wrap">
+  <div class="cc-table-wrap list">
+    <!-- 換頁時的進度條；保留高度避免版面跳動 -->
+    <div class="busy-slot">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="載入中" />
+      }
+    </div>
     <table mat-table [dataSource]="copies()">
+      <caption class="cc-visually-hidden">待審核的文案，點品名開啟審核頁</caption>
       <ng-container matColumnDef="productName">
         <th mat-header-cell *matHeaderCellDef>品名</th>
-        <td mat-cell *matCellDef="let c">{{ c.productName }}</td>
+        <td mat-cell *matCellDef="let c">
+          <!-- 用連結讓鍵盤可以 Tab 到並開啟；整列仍可用滑鼠點 -->
+          <a class="title-link" [routerLink]="['/review', c.id]" (click)="$event.stopPropagation()">
+            {{ c.productName }}
+          </a>
+        </td>
       </ng-container>
       <ng-container matColumnDef="createdByName">
         <th mat-header-cell *matHeaderCellDef>送審人</th>
@@ -15,15 +61,31 @@
       </ng-container>
       <ng-container matColumnDef="updatedAt">
         <th mat-header-cell *matHeaderCellDef>送審時間</th>
-        <td mat-cell *matCellDef="let c">{{ c.updatedAt | date: 'yyyy/MM/dd HH:mm' }}</td>
+        <td mat-cell *matCellDef="let c" class="num">{{ c.updatedAt | date: 'yyyy/MM/dd HH:mm' }}</td>
       </ng-container>
       <ng-container matColumnDef="medium">
         <th mat-header-cell *matHeaderCellDef>中風險數</th>
-        <td mat-cell *matCellDef="let c" class="num">{{ c.summary.medium }}</td>
+        <td mat-cell *matCellDef="let c" class="risk">
+          @if (c.summary.medium > 0) {
+            <cc-risk-badge level="MEDIUM" [count]="c.summary.medium" />
+          } @else {
+            <!-- 沒有中風險不代表完全通過（可能還有提示），所以不用「通過」徽章 -->
+            <!-- 手機版沒有表頭，前面補上「中風險」讓意思完整 -->
+            <span class="none"><span class="mobile-label">中風險 </span>無</span>
+          }
+        </td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns" class="row" (click)="open(row)"></tr>
     </table>
+    <mat-paginator
+      [length]="total()"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex()"
+      [hidePageSize]="true"
+      [disabled]="loading()"
+      aria-label="待審清單分頁"
+      (page)="onPage($event)"
+    />
   </div>
-  <mat-paginator [length]="total()" [pageSize]="pageSize" [pageIndex]="pageIndex()" (page)="onPage($event)" />
 }

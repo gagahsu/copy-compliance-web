@@ -1,7 +1,8 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import { SILENT_NOT_FOUND } from '../http/error.interceptor';
 import { API_BASE_URL } from './api.config';
 import {
   CopyContent,
@@ -29,8 +30,10 @@ export class CopyService {
     return this.http.get<PageResponse<CopySummary>>(this.url, { params });
   }
 
+  /** 單一文案；404 不跳提示，由文案編輯器、審核頁顯示「找不到這份文案」畫面 */
   get(id: number): Observable<CopyDetail> {
-    return this.http.get<CopyDetail>(`${this.url}/${id}`);
+    const context = new HttpContext().set(SILENT_NOT_FOUND, true);
+    return this.http.get<CopyDetail>(`${this.url}/${id}`, { context });
   }
 
   /** 所有版本（舊到新） */

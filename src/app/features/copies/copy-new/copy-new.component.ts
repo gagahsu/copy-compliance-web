@@ -1,8 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, Injector, OnDestroy, OnInit, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
@@ -29,6 +30,7 @@ import { applyServerErrors } from '../../../core/http/form-errors';
     RouterLink,
     MatTabsModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
@@ -43,6 +45,7 @@ export class CopyNewComponent implements OnInit, OnDestroy {
   private readonly templateService = inject(TemplateService);
   private readonly copyService = inject(CopyService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
 
   /** 網址的 query 參數 */
   readonly productId = input<string>();
@@ -54,6 +57,12 @@ export class CopyNewComponent implements OnInit, OnDestroy {
   readonly generating = signal(false);
   readonly elapsed = signal(0);
   readonly importing = signal(false);
+  /** 商品載入失敗（API 錯誤）：顯示錯誤畫面與「重新載入」 */
+  readonly productLoadFailed = signal(false);
+  /** 載入失敗的原因是商品不存在（404 或網址的 id 不是有效數字）：改說「找不到」，不提供重新載入 */
+  readonly notFound = signal(false);
+  /** 生成失敗：在按鈕旁顯示原因與重試提示 */
+  readonly generateFailed = signal(false);
   readonly selectedTab = computed(() => (this.mode() === 'import' ? 1 : 0));
 
   readonly importForm = this.fb.group({
@@ -70,20 +79,39 @@ export class CopyNewComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    const id = Number(this.productId());
-    if (!id) {
+    this.loadProduct();
+  }
+
+  loadProduct(): void {
+    // 沒帶商品：樣板顯示「還沒選擇商品」，不用載入
+    if (!this.productId()) {
       return;
     }
-    this.productService.get(id).subscribe((product) => {
-      this.product.set(product);
-      // 只列出「同品類、同通路、啟用中」的模板
-      this.templateService.list(product.categoryId).subscribe((list) => {
-        const usable = list.filter((t) => t.enabled && t.channel === product.channel);
-        this.templates.set(usable);
-        if (usable.length === 1) {
-          this.templateId.setValue(usable[0].id);
-        }
-      });
+    this.productLoadFailed.set(false);
+    this.notFound.set(false);
+    // 網址被改成 abc、0 之類的值：不呼叫 API，直接當作找不到
+    const id = Number(this.productId());
+    if (!Number.isInteger(id) || id <= 0) {
+      this.notFound.set(true);
+      this.productLoadFailed.set(true);
+      return;
+    }
+    this.productService.get(id).subscribe({
+      next: (product) => {
+        this.product.set(product);
+        // 只列出「同品類、同通路、啟用中」的模板
+        this.templateService.list(product.categoryId).subscribe((list) => {
+          const usable = list.filter((t) => t.enabled && t.channel === product.channel);
+          this.templates.set(usable);
+          if (usable.length === 1) {
+            this.templateId.setValue(usable[0].id);
+          }
+        });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.notFound.set(error.status === 404);
+        this.productLoadFailed.set(true);
+      },
     });
   }
 
@@ -95,9 +123,11 @@ export class CopyNewComponent implements OnInit, OnDestroy {
     const product = this.product();
     if (!product || this.templateId.invalid) {
       this.templateId.markAsTouched();
+      this.focusLater('mat-select#templateId');
       return;
     }
     this.generating.set(true);
+    this.generateFailed.set(false);
     this.elapsed.set(0);
     this.timer = setInterval(() => this.elapsed.update((s) => s + 1), 1000);
     this.generateSub = this.copyService.generate({ productId: product.id, templateId: this.templateId.value! }).subscribe({
@@ -105,7 +135,10 @@ export class CopyNewComponent implements OnInit, OnDestroy {
         this.stopTimer();
         this.router.navigate(['/copies', copy.id]);
       },
-      error: () => this.stopTimer(),
+      error: () => {
+        this.stopTimer();
+        this.generateFailed.set(true);
+      },
     });
   }
 
@@ -130,6 +163,7 @@ export class CopyNewComponent implements OnInit, OnDestroy {
     const product = this.product();
     if (!product || this.importForm.invalid) {
       this.importForm.markAllAsTouched();
+      this.focusFirstInvalid();
       return;
     }
     this.importing.set(true);
@@ -138,8 +172,19 @@ export class CopyNewComponent implements OnInit, OnDestroy {
       error: (error: HttpErrorResponse) => {
         this.importing.set(false);
         applyServerErrors(this.importForm, error);
+        this.focusFirstInvalid();
       },
     });
+  }
+
+  /** 表單很長，錯誤可能在畫面外：把焦點移到第一個有錯的欄位，鍵盤與螢幕閱讀器使用者才知道要改哪裡 */
+  private focusFirstInvalid(): void {
+    this.focusLater('cc-copy-new form .ng-invalid:is(input, textarea)');
+  }
+
+  /** 等畫面更新完再移焦點（錯誤訊息要先畫出來） */
+  private focusLater(selector: string): void {
+    afterNextRender(() => document.querySelector<HTMLElement>(selector)?.focus(), { injector: this.injector });
   }
 
   private stopTimer(): void {

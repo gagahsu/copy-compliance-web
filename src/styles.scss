@@ -1,47 +1,566 @@
-/* 全站共用樣式 */
+/*
+ * 全站共用樣式（Canva 風格：白色卡片＋柔和陰影、大圓角、寬鬆留白、紫色主色，青藍→紫漸層只做點綴）
+ * - Material 3 主題：色盤來自 _theme-colors.scss
+ *   （ng generate @angular/material:theme-color，primary #7D2AE8 紫、tertiary #00A3AD 青藍、neutral #64748B 石板灰）
+ * - 自訂樣式一律引用 --mat-sys-* 系統變數；Material 沒有的「通過綠」「需注意琥珀」在下方集中定義一次
+ */
+@use '@angular/material' as mat;
+@use 'theme-colors' as theme;
 
-html, body { height: 100%; }
+html {
+  // color-scheme: light dark → 跟隨作業系統的淺色／深色設定（Material 會用 light-dark() 產生顏色）
+  color-scheme: light dark;
+}
+
+// Material 主題（宣告與 mixin 分開寫，避免 Sass mixed-decls 警告）
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: theme.$primary-palette,
+        tertiary: theme.$tertiary-palette,
+        theme-type: color-scheme,
+      ),
+      // Canva 的標題與內文都是無襯線字；中文統一用 Noto Sans TC
+      typography: (
+        plain-family: 'Noto Sans TC',
+        brand-family: 'Noto Sans TC',
+        bold-weight: 700,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  // 內文最小 16px：把 Material 預設 14px 的 body-medium 調成 16px（表格、清單、對話框內文都會用到）
+  @include mat.theme-overrides(
+    (
+      body-medium-size: 1rem,
+      body-medium-line-height: 1.5rem,
+      body-medium: var(--mat-sys-body-medium-weight) 1rem / 1.5rem var(--mat-sys-body-medium-font),
+    )
+  );
+
+  // 鍵盤操作時的 focus 外框：3px、主色，所有 Material 元件一致
+  @include mat.strong-focus-indicators(
+    (
+      border-color: var(--mat-sys-primary),
+      border-width: 3px,
+      border-radius: var(--mat-sys-corner-small),
+    )
+  );
+
+  /* ---------- 元件微調（只用 mat.<component>-overrides） ---------- */
+
+  // 按鈕：Canva 式圓角矩形（不是膠囊），高度 44px（點擊區 ≥ 44×44）
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--mat-sys-corner-small),
+      filled-container-height: 44px,
+      outlined-container-shape: var(--mat-sys-corner-small),
+      outlined-container-height: 44px,
+      outlined-outline-color: var(--mat-sys-outline-variant),
+      text-container-shape: var(--mat-sys-corner-small),
+      text-container-height: 44px,
+      protected-container-shape: var(--mat-sys-corner-small),
+      protected-container-height: 44px,
+      // 按鈕文字 16px
+      filled-label-text-size: 1rem,
+      outlined-label-text-size: 1rem,
+      text-label-text-size: 1rem,
+      protected-label-text-size: 1rem,
+    )
+  );
+
+  // 輸入框：圓角加大，外框用淡色，focus 時才變主色
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--mat-sys-corner-medium),
+      outlined-outline-color: var(--mat-sys-outline-variant),
+      outlined-hover-outline-color: var(--mat-sys-outline),
+      // 欄位下方的提示與錯誤訊息也維持 16px
+      subscript-text-size: 1rem,
+      subscript-text-line-height: 1.5rem,
+    )
+  );
+
+  // 分頁標籤文字 16px
+  @include mat.tabs-overrides(
+    (
+      label-text-size: 1rem,
+      label-text-weight: 500,
+      divider-color: var(--mat-sys-outline-variant),
+    )
+  );
+
+  // 上方工具列與側邊選單：白底
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: var(--mat-sys-surface-container-lowest),
+      container-text-color: var(--mat-sys-on-surface),
+    )
+  );
+
+  @include mat.sidenav-overrides(
+    (
+      container-background-color: var(--mat-sys-surface-container-lowest),
+      container-shape: 0,
+      content-background-color: var(--mat-sys-surface-container-low),
+      container-divider-color: var(--mat-sys-outline-variant),
+    )
+  );
+
+  // 提示框（標色字句的法規說明）：文字 16px、圓角、可容納較長說明
+  @include mat.tooltip-overrides(
+    (
+      container-shape: var(--mat-sys-corner-small),
+      supporting-text-size: 1rem,
+      supporting-text-line-height: 1.5rem,
+    )
+  );
+
+  // 側邊選單項目：選取中為淡紫色圓角底
+  @include mat.list-overrides(
+    (
+      active-indicator-color: var(--mat-sys-primary-container),
+      active-indicator-shape: var(--mat-sys-corner-medium),
+    )
+  );
+
+  // 卡片（登入頁等）：白底＋大圓角
+  @include mat.card-overrides(
+    (
+      elevated-container-color: var(--mat-sys-surface-container-lowest),
+      elevated-container-shape: var(--mat-sys-corner-extra-large),
+      outlined-container-shape: var(--mat-sys-corner-extra-large),
+    )
+  );
+
+  // 表格：透明底，讓外層白色卡片決定底色；表頭文字 16px（Material 預設 14px）
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      header-headline-size: 1rem,
+      header-headline-line-height: 1.5rem,
+    )
+  );
+
+  // 分頁器：「第 1 – 20 筆，共 N 筆」維持 16px（Material 預設 12px）
+  @include mat.paginator-overrides(
+    (
+      container-text-size: 1rem,
+      container-text-line-height: 1.5rem,
+      select-trigger-text-size: 1rem,
+    )
+  );
+}
+
+html {
+  /*
+   * 語意色：M3 沒有對應角色，集中在這裡定義；文字對比皆 ≥ 4.5:1
+   * 違規 → --mat-sys-error；需注意 → --cc-warning（琥珀）；通過 → --cc-success（綠）
+   */
+  --cc-success: light-dark(#1b6b34, #8fd79f);
+  --cc-on-success: light-dark(#ffffff, #00391a);
+  --cc-success-container: light-dark(#d4f5da, #0f5228);
+  --cc-on-success-container: light-dark(#00391a, #c9f0d0);
+
+  --cc-warning: light-dark(#8a5100, #ffb86e);
+  --cc-on-warning: light-dark(#ffffff, #4a2800);
+  --cc-warning-container: light-dark(#ffe3c4, #693c00);
+  --cc-on-warning-container: light-dark(#2e1500, #ffdcbe);
+
+  /* 品牌漸層（青藍 → 紫）：只用在點綴（工具列下緣、品牌標誌、登入頁背景），不放文字 */
+  --cc-brand-gradient: linear-gradient(98deg, var(--mat-sys-tertiary) 0%, var(--mat-sys-primary) 100%);
+
+  /* 柔和陰影：模糊大、透明度低（顏色用系統的 shadow 色） */
+  --cc-shadow-sm: 0 1px 2px color-mix(in srgb, var(--mat-sys-shadow) 6%, transparent),
+    0 1px 3px color-mix(in srgb, var(--mat-sys-shadow) 8%, transparent);
+  --cc-shadow-md: 0 2px 4px color-mix(in srgb, var(--mat-sys-shadow) 4%, transparent),
+    0 8px 24px -6px color-mix(in srgb, var(--mat-sys-shadow) 12%, transparent);
+  --cc-shadow-lg: 0 4px 8px color-mix(in srgb, var(--mat-sys-shadow) 6%, transparent),
+    0 16px 40px -8px color-mix(in srgb, var(--mat-sys-shadow) 18%, transparent);
+
+  /* 間距（Material 沒有間距系統變數） */
+  --cc-space-xs: 4px;
+  --cc-space-sm: 8px;
+  --cc-space-md: 16px;
+  --cc-space-lg: 24px;
+  --cc-space-xl: 32px;
+  --cc-space-2xl: 48px;
+
+  /* 動畫時間：150–300ms；使用者偏好減少動態時歸零 */
+  --cc-motion-short: 150ms;
+  --cc-motion-medium: 250ms;
+  --cc-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 最小點擊區 */
+  --cc-touch-target: 44px;
+
+  /* 上方 toolbar 高度（sticky 元素、捲動定位要扣掉它） */
+  --cc-header-height: 64px;
+
+  /* 舊變數名稱保留，指向新的語意色 */
+  --cc-risk-high-bg: var(--mat-sys-error-container);
+  --cc-risk-high-fg: var(--mat-sys-on-error-container);
+  --cc-risk-medium-bg: var(--cc-warning-container);
+  --cc-risk-medium-fg: var(--cc-on-warning-container);
+  --cc-risk-hint-bg: transparent;
+  --cc-risk-hint-fg: var(--cc-warning);
+  --cc-risk-hint-line: var(--cc-warning);
+}
+
+// 高對比模式（作業系統開啟「增加對比」時）
+@media (prefers-contrast: more) {
+  html {
+    @include theme.high-contrast-overrides(color-scheme);
+  }
+
+  html {
+    --cc-success: light-dark(#003d1b, #c9f0d0);
+    --cc-success-container: light-dark(#0f5228, #8fd79f);
+    --cc-on-success-container: light-dark(#ffffff, #00210c);
+    --cc-warning: light-dark(#4a2800, #ffdcbe);
+    --cc-warning-container: light-dark(#693c00, #ffb86e);
+    --cc-on-warning-container: light-dark(#ffffff, #1f0d00);
+    /* 高對比時陰影換成實線外框，卡片邊界更清楚 */
+    --cc-shadow-sm: 0 0 0 1px var(--mat-sys-outline);
+    --cc-shadow-md: 0 0 0 1px var(--mat-sys-outline);
+    --cc-shadow-lg: 0 0 0 2px var(--mat-sys-outline);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    --cc-motion-short: 0ms;
+    --cc-motion-medium: 0ms;
+    scroll-behavior: auto;
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family: Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+  letter-spacing: var(--mat-sys-body-large-tracking);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* 錯誤提示訊息的底色（NotificationService.error） */
+/* 標題：粗體無襯線、字距略收（Canva 的大標題風格） */
+h1 {
+  font: var(--mat-sys-headline-medium);
+  font-weight: var(--mat-sys-title-large-weight);
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--cc-space-md);
+}
+
+h2 {
+  font: var(--mat-sys-title-large);
+  font-weight: 700;
+  margin: 0 0 var(--cc-space-sm);
+}
+
+h3 {
+  font: var(--mat-sys-title-medium);
+  font-weight: 700;
+  margin: var(--cc-space-md) 0 var(--cc-space-xs);
+}
+
+p {
+  margin: 0 0 var(--cc-space-sm);
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+/* 非 Material 的互動元素（原生連結、標色按鈕、file input 外框）也要有清楚的 focus 外框 */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+/* 錯誤提示訊息（NotificationService.error） */
 .cc-snack-error {
-  --mat-snack-bar-container-color: #8c1d18;
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-error-container),
+      supporting-text-color: var(--mat-sys-on-error-container),
+      button-color: var(--mat-sys-on-error-container),
+    )
+  );
 }
 
-/* 共用的版面小工具 */
+/* ---------- 共用的版面小工具 ---------- */
+
+/* 白色卡片：Canva 的主要容器 */
+.cc-card {
+  background: var(--mat-sys-surface-container-lowest);
+  border-radius: var(--mat-sys-corner-large);
+  box-shadow: var(--cc-shadow-md);
+  padding: var(--cc-space-lg);
+}
+
 .cc-page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--cc-space-md);
   flex-wrap: wrap;
+  margin-bottom: var(--cc-space-lg);
+
+  h1 {
+    margin: 0;
+  }
 }
 
 .cc-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--cc-space-sm);
   align-items: center;
 }
 
 .cc-table-wrap {
   overflow-x: auto;
+  background: var(--mat-sys-surface-container-lowest);
+  border-radius: var(--mat-sys-corner-large);
+  box-shadow: var(--cc-shadow-md);
 }
 
 .cc-error {
-  color: #b3261e;
+  color: var(--mat-sys-error);
 }
 
-/* 風險顏色（前端 SPEC 第 6 節）：HIGH 紅底、MEDIUM 橘底、HINT 黃色底線 */
-:root {
-  --cc-risk-high-bg: #f9d3cf;
-  --cc-risk-high-fg: #8c1d18;
-  --cc-risk-medium-bg: #fde2c2;
-  --cc-risk-medium-fg: #8a4b00;
-  --cc-risk-hint-bg: #fff3b0;
-  --cc-risk-hint-fg: #6b5800;
-  --cc-risk-hint-line: #d4a600;
+/* 次要說明文字（≥ 16px，對比用 on-surface-variant） */
+.cc-tip {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* 只給螢幕閱讀器的文字 */
+.cc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 空狀態／錯誤狀態：圖示＋標題＋說明＋下一步按鈕 */
+.cc-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--cc-space-sm);
+  padding: var(--cc-space-2xl) var(--cc-space-lg);
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container-lowest);
+
+  p {
+    margin: 0;
+  }
+
+  .cc-actions {
+    justify-content: center;
+    margin-top: var(--cc-space-sm);
+  }
+}
+
+/* 圖示放在淡紫色圓形底上 */
+.cc-state-icon {
+  box-sizing: content-box;
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+  padding: var(--cc-space-md);
+  border-radius: var(--mat-sys-corner-full);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.cc-state-title {
+  font: var(--mat-sys-title-large);
+  font-weight: 700;
+  margin: 0;
+}
+
+.cc-state--error {
+  box-shadow: var(--cc-shadow-md);
+  margin-top: var(--cc-space-lg);
+
+  .cc-state-icon {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  .cc-state-title {
+    font: var(--mat-sys-headline-small);
+    font-weight: 700;
+  }
+}
+
+/* 載入骨架（skeleton） */
+.cc-bone {
+  border-radius: var(--mat-sys-corner-large);
+  background: var(--mat-sys-surface-container-high);
+  animation: cc-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes cc-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-bone {
+    animation: none;
+  }
+}
+
+/* 分頁器在手機上：文字改 16px 後放不下，縮小「第 1 – 20 筆」左右的留白，避免斷行 */
+@media (max-width: 599px) {
+  // 多一層 .mat-mdc-paginator 提高權重：Material 元件樣式比全域樣式晚載入，同權重會蓋掉這裡
+  .mat-mdc-paginator .mat-mdc-paginator-range-label {
+    margin: 0 var(--cc-space-sm);
+    white-space: nowrap;
+  }
+
+  // 分頁標籤在手機上縮小左右留白，兩個分頁才放得下，不會出現左右箭頭把第二個分頁藏起來。
+  // 標籤是 mat-tab-group 自己畫的，元件的 scss 管不到，所以寫在全域，用 .cc-compact-tabs 限定範圍
+  .cc-compact-tabs .mat-mdc-tab.mdc-tab {
+    min-width: 0;
+    padding-inline: var(--cc-space-sm);
+  }
+}
+
+/* ---------- 後台列表共用（品類、規則、模板） ---------- */
+
+/* 篩選列：欄位並排，窄時換行 */
+.cc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-sm) var(--cc-space-md);
+  margin-bottom: var(--cc-space-md);
+
+  mat-form-field {
+    flex: 0 1 240px;
+    min-width: 180px;
+  }
+}
+
+/* 「共 N 筆」：篩選後的結果數，螢幕閱讀器會念出變化 */
+.cc-result-count {
+  margin: 0 0 0 auto;
+  color: var(--mat-sys-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 代碼（品類代碼、規則代碼、比對內容）：等寬字、淡底 */
+.cc-code {
+  display: inline-block;
+  padding: 2px var(--cc-space-sm);
+  border-radius: var(--mat-sys-corner-extra-small);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* 啟用／停用標籤：圖示＋文字，不只靠顏色 */
+.cc-enabled {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cc-space-xs);
+  min-height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--mat-sys-corner-small);
+  border: 1px solid currentColor;
+  box-sizing: border-box;
+  white-space: nowrap;
+  color: var(--cc-success);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  &.off {
+    color: var(--mat-sys-on-surface-variant);
+    border-style: dashed;
+  }
+}
+
+/* 停用的列：文字變淡，但對比仍 ≥ 4.5:1（用 on-surface-variant，不用 opacity） */
+.cc-row-disabled td {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* ---------- 後台表單對話框共用（品類、規則、模板） ---------- */
+
+/*
+ * 對話框寬度在 dialog.open() 設定（width 固定寬＋maxWidth: '95vw'），表單只填滿內容區。
+ * 不在這裡用 vw 算寬度：內容區出現垂直捲軸時會再少 15px，手機上會多出水平捲軸。
+ */
+.cc-dialog-form {
+  display: grid;
+  gap: var(--cc-space-xs);
+  padding-top: var(--cc-space-xs); // 第一個欄位的浮動標籤不要被標題下緣切到
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  /* 表單／群組最上方的說明：和下面欄位的浮動標籤拉開距離 */
+  > .cc-tip:first-child,
+  .cc-dialog-group > legend + .cc-tip {
+    margin-bottom: var(--cc-space-sm);
+  }
+}
+
+/* 兩個短欄位並排，窄時一欄 */
+.cc-dialog-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 var(--cc-space-md);
+}
+
+/* 欄位群組（例：範例文案）：fieldset 去掉預設外框，legend 當小標 */
+.cc-dialog-group {
+  display: grid;
+  gap: var(--cc-space-xs);
+  min-width: 0;
+  margin: var(--cc-space-sm) 0 0;
+  padding: 0;
+  border: none;
+
+  legend {
+    padding: 0;
+    margin-bottom: var(--cc-space-sm);
+    font: var(--mat-sys-title-small);
+    font-size: 1rem;
+    font-weight: 700;
+  }
 }

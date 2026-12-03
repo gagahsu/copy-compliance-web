@@ -1,78 +1,202 @@
-<h1>新增文案</h1>
+<header class="cc-page-header">
+  <div>
+    <h1>新增文案</h1>
+    <p class="cc-tip subtitle">選一種方式建立文案，完成後系統會自動檢核並開啟文案編輯器。</p>
+  </div>
+  <a mat-button routerLink="/products">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    回商品
+  </a>
+</header>
 
 @if (!productId()) {
-  <p>請先到 <a routerLink="/products">商品</a> 頁選擇商品，再按「新增文案」。</p>
-} @else {
+  <!-- 空狀態：沒有帶商品進來 -->
+  <div class="cc-state cc-card">
+    <mat-icon class="cc-state-icon" aria-hidden="true">inventory_2</mat-icon>
+    <p class="cc-state-title">還沒選擇商品</p>
+    <p class="cc-tip">文案要依附在商品上。請先到「商品」頁選擇商品，再按「新增文案」。</p>
+    <div class="cc-actions">
+      <a mat-flat-button routerLink="/products">
+        <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        前往商品頁
+      </a>
+    </div>
+  </div>
+} @else if (productLoadFailed()) {
+  <!-- 錯誤狀態：商品不存在（404）或其他 API 失敗 -->
+  <div class="cc-state cc-state--error" role="alert">
+    @if (notFound()) {
+      <mat-icon class="cc-state-icon" aria-hidden="true">search_off</mat-icon>
+      <p class="cc-state-title">找不到這個商品</p>
+      <p class="cc-tip">這個商品可能已被刪除，或網址有誤。</p>
+      <div class="cc-actions">
+        <a mat-flat-button routerLink="/products">回商品</a>
+      </div>
+    } @else {
+      <mat-icon class="cc-state-icon" aria-hidden="true">cloud_off</mat-icon>
+      <p class="cc-state-title">無法載入商品資料</p>
+      <p class="cc-tip">可能是網路不穩或伺服器暫時沒有回應，請稍後再試。</p>
+      <div class="cc-actions">
+        <button mat-flat-button type="button" (click)="loadProduct()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          重新載入
+        </button>
+        <a mat-button routerLink="/products">回商品</a>
+      </div>
+    }
+  </div>
+} @else if (product()) {
+  <!-- Angular 19 的 @else if 不能用 as，所以內層再取一次 -->
   @if (product(); as p) {
-    <p class="product">商品：<strong>{{ p.name }}</strong>（{{ p.categoryName }}／{{ p.channel }}）</p>
+    <!-- 商品摘要 -->
+    <section class="product cc-card" aria-label="商品">
+      <span class="product-icon" aria-hidden="true"><mat-icon>inventory_2</mat-icon></span>
+      <div class="product-text">
+        <span class="product-label">商品</span>
+        <strong class="product-name">{{ p.name }}</strong>
+      </div>
+      <div class="tags">
+        <span class="tag"><mat-icon aria-hidden="true">category</mat-icon>{{ p.categoryName }}</span>
+        <span class="tag"><mat-icon aria-hidden="true">storefront</mat-icon>{{ p.channel }}</span>
+      </div>
+    </section>
 
-    <mat-tab-group [selectedIndex]="selectedTab()">
-      <mat-tab label="用模板生成">
-        <div class="tab">
-          @if (templates().length === 0) {
-            <p>這個品類與通路沒有可用的模板，請管理員到後台新增。</p>
-          } @else {
-            <mat-form-field appearance="outline">
-              <mat-label>模板</mat-label>
-              <mat-select id="templateId" [formControl]="templateId">
-                @for (t of templates(); track t.id) {
-                  <mat-option [value]="t.id">{{ t.channel }} 模板 #{{ t.id }}（v{{ t.version }}）</mat-option>
-                }
-              </mat-select>
-              @if (templateId.hasError('required')) {
-                <mat-error>請選擇模板</mat-error>
-              }
-            </mat-form-field>
-
-            @if (generating()) {
-              <div class="progress" role="status">
-                <mat-progress-bar mode="indeterminate" />
-                <p>AI 生成並檢核中…已等待 {{ elapsed() }} 秒（通常 15 秒內完成）</p>
-                <button mat-stroked-button type="button" (click)="cancelGenerate()">取消</button>
+    <div class="cc-card tabs-card">
+      <!-- dynamicHeight：分頁高度跟著內容，不會出現內層捲軸 -->
+      <mat-tab-group class="cc-compact-tabs" [selectedIndex]="selectedTab()" mat-stretch-tabs="false" mat-align-tabs="start" dynamicHeight>
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon" aria-hidden="true">auto_awesome</mat-icon>
+            用模板生成
+          </ng-template>
+          <div class="tab">
+            <p class="cc-tip">AI 會依模板與商品資料產生標題、賣點與描述，接著自動做法規檢核。</p>
+            @if (templates().length === 0) {
+              <div class="notice" role="status">
+                <mat-icon aria-hidden="true">info</mat-icon>
+                <span>這個品類與通路沒有可用的模板，請管理員到後台新增；或改用「匯入現成文案」。</span>
               </div>
             } @else {
-              <button mat-flat-button type="button" (click)="generate()">生成</button>
-            }
-          }
-        </div>
-      </mat-tab>
+              <mat-form-field appearance="outline">
+                <mat-label>模板</mat-label>
+                <mat-select id="templateId" [formControl]="templateId">
+                  @for (t of templates(); track t.id) {
+                    <mat-option [value]="t.id">{{ t.channel }} 模板 #{{ t.id }}（v{{ t.version }}）</mat-option>
+                  }
+                </mat-select>
+                <mat-hint>只列出同品類、同通路且啟用中的模板</mat-hint>
+                @if (templateId.hasError('required')) {
+                  <mat-error>請選擇模板</mat-error>
+                }
+              </mat-form-field>
 
-      <mat-tab label="匯入現成文案">
-        <form class="tab form" [formGroup]="importForm" (ngSubmit)="importCopy()">
-          <mat-form-field appearance="outline">
-            <mat-label>標題</mat-label>
-            <input matInput id="import-title" formControlName="title" />
-            @if (importForm.controls.title.hasError('required')) {
-              <mat-error>請輸入標題</mat-error>
+              @if (generating()) {
+                <!-- 生成中：進度條＋已等待秒數＋取消；生成按鈕不會出現，避免重複送出 -->
+                <div class="progress" role="status" aria-live="polite">
+                  <mat-progress-bar mode="indeterminate" aria-label="AI 生成中" />
+                  <p>
+                    <strong>AI 生成並檢核中…</strong>
+                    已等待 {{ elapsed() }} 秒（通常 15 秒內完成）
+                  </p>
+                  <button mat-stroked-button type="button" (click)="cancelGenerate()">
+                    <mat-icon aria-hidden="true">close</mat-icon>
+                    取消
+                  </button>
+                </div>
+              } @else {
+                <div class="cc-actions">
+                  <button mat-flat-button type="button" (click)="generate()">
+                    <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+                    生成
+                  </button>
+                </div>
+                @if (generateFailed()) {
+                  <p class="failed" role="alert">
+                    <mat-icon aria-hidden="true">error</mat-icon>
+                    <span>這次生成沒有成功，請再按一次「生成」；如果一直失敗，可以改用「匯入現成文案」。</span>
+                  </p>
+                }
+              }
             }
-          </mat-form-field>
-          @for (bullet of bullets.controls; track $index; let i = $index) {
+          </div>
+        </mat-tab>
+
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon" aria-hidden="true">upload_file</mat-icon>
+            匯入現成文案
+          </ng-template>
+          <form class="tab form" [formGroup]="importForm" (ngSubmit)="importCopy()">
+            <p class="cc-tip">已經寫好的文案貼進來，系統會直接檢核。</p>
             <mat-form-field appearance="outline">
-              <mat-label>賣點 {{ i + 1 }}</mat-label>
-              <input matInput [id]="'import-bullet-' + i" [formControl]="bullet" />
-              @if (bullet.hasError('required')) {
-                <mat-error>賣點不可空白</mat-error>
+              <mat-label>標題</mat-label>
+              <input matInput id="import-title" formControlName="title" />
+              <mat-hint align="end">{{ importForm.controls.title.value.length }} / 100</mat-hint>
+              @if (importForm.controls.title.hasError('required')) {
+                <mat-error>請輸入標題</mat-error>
+              } @else if (importForm.controls.title.hasError('maxlength')) {
+                <mat-error>標題最多 100 字</mat-error>
+              }
+              @if (importForm.controls.title.getError('server'); as msg) {
+                <mat-error>{{ msg }}</mat-error>
               }
             </mat-form-field>
-          }
-          <mat-form-field appearance="outline">
-            <mat-label>描述</mat-label>
-            <textarea matInput id="import-description" formControlName="description" rows="6"></textarea>
-            @if (importForm.controls.description.hasError('required')) {
-              <mat-error>請輸入描述</mat-error>
+
+            <fieldset class="bullets">
+              <legend>賣點</legend>
+              @for (bullet of bullets.controls; track $index; let i = $index) {
+                <mat-form-field appearance="outline">
+                  <mat-label>賣點 {{ i + 1 }}</mat-label>
+                  <input matInput [id]="'import-bullet-' + i" [formControl]="bullet" />
+                  <mat-hint align="end">{{ bullet.value.length }} / 100</mat-hint>
+                  @if (bullet.hasError('required')) {
+                    <mat-error>賣點不可空白</mat-error>
+                  } @else if (bullet.hasError('maxlength')) {
+                    <mat-error>每點最多 100 字</mat-error>
+                  }
+                </mat-form-field>
+              }
+            </fieldset>
+
+            <mat-form-field appearance="outline">
+              <mat-label>描述</mat-label>
+              <textarea matInput id="import-description" formControlName="description" rows="6"></textarea>
+              @if (importForm.controls.description.hasError('required')) {
+                <mat-error>請輸入描述</mat-error>
+              }
+              @if (importForm.controls.description.getError('server'); as msg) {
+                <mat-error>{{ msg }}</mat-error>
+              }
+            </mat-form-field>
+
+            <!-- 真正的檔案選擇框藏起來，用 Material 按鈕觸發，外觀才一致 -->
+            <div class="file">
+              <input #fileInput id="import-file" type="file" hidden accept=".txt,text/plain" (change)="onFileSelected($event)" />
+              <button mat-stroked-button type="button" (click)="fileInput.click()" [disabled]="importing()">
+                <mat-icon aria-hidden="true">description</mat-icon>
+                上傳 .txt 帶入描述
+              </button>
+              <span class="cc-tip">會覆蓋描述欄目前的內容</span>
+            </div>
+
+            @if (importing()) {
+              <mat-progress-bar mode="indeterminate" aria-label="匯入並檢核中" />
             }
-          </mat-form-field>
-          <label class="file">
-            或上傳 .txt 帶入描述：
-            <input id="import-file" type="file" accept=".txt,text/plain" (change)="onFileSelected($event)" />
-          </label>
-          <div class="cc-actions">
-            <button mat-flat-button type="submit" [disabled]="importing()">
-              {{ importing() ? '匯入並檢核中…' : '匯入並檢核' }}
-            </button>
-          </div>
-        </form>
-      </mat-tab>
-    </mat-tab-group>
+            <div class="cc-actions">
+              <button mat-flat-button type="submit" [disabled]="importing()">
+                <mat-icon aria-hidden="true">fact_check</mat-icon>
+                {{ importing() ? '匯入並檢核中…' : '匯入並檢核' }}
+              </button>
+            </div>
+          </form>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
   }
+} @else {
+  <!-- 載入中：骨架畫面 -->
+  <div class="skeleton" role="status" aria-label="商品資料載入中">
+    <div class="cc-bone bone-product"></div>
+    <div class="cc-bone bone-tabs"></div>
+  </div>
 }

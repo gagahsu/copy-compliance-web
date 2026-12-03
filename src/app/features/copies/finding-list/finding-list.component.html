@@ -1,9 +1,24 @@
 @if (findings().length === 0) {
-  <p class="empty">沒有發現風險詞句。</p>
+  <div class="empty" role="status">
+    <cc-risk-badge level="PASS" />
+    <p>沒有發現風險詞句。</p>
+  </div>
 }
 <ol class="list">
   @for (f of ordered(); track f.id) {
-    <li [id]="'finding-' + f.id" class="item" [class.active]="f.id === activeFindingId()" (click)="selectFinding.emit(f.id)">
+    <!-- 整張卡片可點（滑鼠）；鍵盤用 Tab 到卡片後按 Enter／空白鍵，同樣會定位到原文 -->
+    <li
+      [id]="'finding-' + f.id"
+      class="item"
+      [class.high]="f.riskLevel === 'HIGH'"
+      [class.medium]="f.riskLevel === 'MEDIUM'"
+      [class.hint]="f.riskLevel === 'HINT'"
+      [class.active]="f.id === activeFindingId()"
+      [attr.aria-current]="f.id === activeFindingId() ? 'true' : null"
+      tabindex="0"
+      (click)="selectFinding.emit(f.id)"
+      (keydown.enter)="$event.target === $event.currentTarget && selectFinding.emit(f.id)"
+      (keydown.space)="$event.target === $event.currentTarget && selectFinding.emit(f.id); $event.target === $event.currentTarget && $event.preventDefault()">
       <div class="head">
         <cc-risk-badge [level]="f.riskLevel" />
         <strong class="matched">「{{ f.matchedText }}」</strong>
@@ -17,24 +32,35 @@
         <dd>{{ f.legalBasis }}</dd>
         <dt>理由</dt>
         <dd>{{ f.reason }}</dd>
-        @if (f.suggestion) {
-          <dt>改寫建議</dt>
-          <dd>{{ f.suggestion }}</dd>
-        }
       </dl>
+      @if (f.suggestion) {
+        <div class="suggestion">
+          <span class="suggestion-label">
+            <mat-icon aria-hidden="true">lightbulb</mat-icon>改寫建議
+          </span>
+          <p>{{ f.suggestion }}</p>
+        </div>
+      }
       @if (!readonly() && isImage(f)) {
-        <p class="image-tip">圖片無法直接改字，請換一張符合規範的圖片。</p>
+        <p class="image-tip">
+          <mat-icon aria-hidden="true">image</mat-icon>
+          <span>圖片無法直接改字，請換一張符合規範的圖片。</span>
+        </p>
       } @else if (!readonly()) {
-        <!-- 編輯中不提供「採用建議」：它會直接存新版本，蓋掉表單裡還沒儲存的修改 -->
-        @if (!editing() && canAdopt(f)) {
-          <button mat-stroked-button type="button" [disabled]="busy()" (click)="adopt.emit(f); $event.stopPropagation()">
-            採用建議
-          </button>
-        } @else {
-          <button mat-button type="button" [disabled]="busy()" (click)="editAt.emit(f); $event.stopPropagation()">
-            修改這裡
-          </button>
-        }
+        <div class="actions">
+          <!-- 編輯中不提供「採用建議」：它會直接存新版本，蓋掉表單裡還沒儲存的修改 -->
+          @if (!editing() && canAdopt(f)) {
+            <button mat-flat-button type="button" [disabled]="busy()" (click)="adopt.emit(f); $event.stopPropagation()">
+              <mat-icon aria-hidden="true">auto_fix_high</mat-icon>
+              採用建議
+            </button>
+          } @else {
+            <button mat-stroked-button type="button" [disabled]="busy()" (click)="editAt.emit(f); $event.stopPropagation()">
+              <mat-icon aria-hidden="true">edit</mat-icon>
+              修改這裡
+            </button>
+          }
+        </div>
         @if (f.id === editingFindingId() && examplesOf(f).length > 0) {
           <div class="examples">
             <span>套用例句：</span>

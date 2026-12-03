@@ -75,6 +75,8 @@ describe('HighlightedTextComponent', () => {
     expect(risk.textContent).toBe('降血壓');
     expect(risk.classList).toContain('high');
     expect(risk.getAttribute('aria-label')).toContain('高風險');
+    // aria-label 會取代按鈕文字，必須包含字句本身，螢幕閱讀器才念得出是哪幾個字
+    expect(risk.getAttribute('aria-label')).toContain('「降血壓」');
   });
 
   it('點擊風險片段送出 findingClick', () => {

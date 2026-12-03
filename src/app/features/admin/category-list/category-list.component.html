@@ -1,50 +1,103 @@
-<div class="cc-page-header">
-  <h1>品類維護</h1>
-  <button mat-flat-button type="button" (click)="openForm(null)">新增品類</button>
-</div>
+<header class="cc-page-header">
+  <div>
+    <h1>品類維護</h1>
+    <p class="cc-tip subtitle">新增品類後，商品表單的品類選單會立刻出現，不需要改程式。</p>
+  </div>
+  <button mat-flat-button type="button" (click)="openForm(null)">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    新增品類
+  </button>
+</header>
 
-@if (loading()) {
-  <mat-spinner diameter="40" />
-} @else if (errorMessage()) {
-  <p class="error" role="alert">{{ errorMessage() }}</p>
+@if (loadFailed()) {
+  <!-- 錯誤狀態 -->
+  <div class="cc-state cc-state--error" role="alert">
+    <mat-icon class="cc-state-icon" aria-hidden="true">cloud_off</mat-icon>
+    <p class="cc-state-title">無法取得品類資料</p>
+    <p class="cc-tip">可能是網路不穩或伺服器暫時沒有回應，請稍後再試。</p>
+    <div class="cc-actions">
+      <button mat-flat-button type="button" (click)="load()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        重新載入
+      </button>
+    </div>
+  </div>
+} @else if (!loaded()) {
+  <!-- 第一次載入：骨架 -->
+  <div class="skeleton" role="status" aria-label="品類列表載入中">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="cc-bone bone-row"></div>
+    }
+  </div>
 } @else if (categories().length === 0) {
-  <p>目前沒有品類。</p>
+  <!-- 空狀態 -->
+  <div class="cc-state cc-card">
+    <mat-icon class="cc-state-icon" aria-hidden="true">category</mat-icon>
+    <p class="cc-state-title">目前沒有品類</p>
+    <p class="cc-tip">先建立品類（例如食品、化粧品），再替品類設定法規規則與文案模板。</p>
+    <div class="cc-actions">
+      <button mat-flat-button type="button" (click)="openForm(null)">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        新增品類
+      </button>
+    </div>
+  </div>
 } @else {
-  <div class="cc-table-wrap">
+  <div class="cc-table-wrap list">
+    <!-- 儲存後重新載入時的進度條；保留高度避免版面跳動 -->
+    <div class="busy-slot">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="載入中" />
+      }
+    </div>
     <table mat-table [dataSource]="categories()">
-      <ng-container matColumnDef="code">
-        <th mat-header-cell *matHeaderCellDef>代碼</th>
-        <td mat-cell *matCellDef="let category">{{ category.code }}</td>
-      </ng-container>
-
+      <caption class="cc-visually-hidden">品類列表，每列可以編輯品類</caption>
       <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>名稱</th>
-        <td mat-cell *matCellDef="let category">{{ category.name }}</td>
+        <th mat-header-cell *matHeaderCellDef>品類</th>
+        <td mat-cell *matCellDef="let category" class="name-cell">
+          <span class="name">{{ category.name }}</span>
+          <code class="cc-code">{{ category.code }}</code>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="legalSummary">
         <th mat-header-cell *matHeaderCellDef>法規摘要</th>
         <td mat-cell *matCellDef="let category">
-          <div class="summary">{{ category.legalSummary ?? '（未填寫）' }}</div>
+          @if (category.legalSummary) {
+            <div class="summary">{{ category.legalSummary }}</div>
+          } @else {
+            <span class="cc-tip">（未填寫）</span>
+          }
         </td>
       </ng-container>
 
       <ng-container matColumnDef="enabled">
         <th mat-header-cell *matHeaderCellDef>狀態</th>
         <td mat-cell *matCellDef="let category">
-          {{ category.enabled ? '啟用' : '停用' }}
+          <span class="cc-enabled" [class.off]="!category.enabled">
+            <mat-icon aria-hidden="true">{{ category.enabled ? 'check_circle' : 'block' }}</mat-icon>
+            {{ category.enabled ? '啟用' : '停用' }}
+          </span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef></th>
-        <td mat-cell *matCellDef="let category">
-          <button mat-button type="button" (click)="openForm(category)">編輯</button>
+        <th mat-header-cell *matHeaderCellDef><span class="cc-visually-hidden">操作</span></th>
+        <td mat-cell *matCellDef="let category" class="actions">
+          <button mat-button type="button" (click)="openForm(category)">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            編輯<span class="cc-visually-hidden">「{{ category.name }}」</span>
+          </button>
         </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        class="row"
+        [class.cc-row-disabled]="!row.enabled"
+      ></tr>
     </table>
   </div>
 }

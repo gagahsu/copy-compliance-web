@@ -1,56 +1,147 @@
+<!-- 送出核准／退回期間：頂端進度條＋按鈕停用，防止重複送出 -->
+<div class="busy-slot">
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" aria-label="處理中" />
+  }
+</div>
+<p class="cc-visually-hidden" role="status" aria-live="polite">{{ busy() ? '處理中，請稍候…' : '' }}</p>
+
 @if (copy(); as c) {
-  <div class="cc-page-header">
-    <h1>審核：{{ c.productName }}</h1>
-    <div class="cc-actions">
-      <a mat-button [routerLink]="['/copies', c.id, 'versions']">版本紀錄</a>
-      <a mat-button routerLink="/review">回待審清單</a>
+  <header class="page-head">
+    <div class="cc-page-header">
+      <h1>審核：{{ c.productName }}</h1>
+      <div class="cc-actions">
+        <a mat-stroked-button [routerLink]="['/copies', c.id, 'versions']">
+          <mat-icon aria-hidden="true">history</mat-icon>
+          版本紀錄
+        </a>
+        <a mat-button routerLink="/review">
+          <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          回待審清單
+        </a>
+      </div>
+    </div>
+    <div class="meta">
+      <cc-status-badge [status]="c.status" />
+      <span>第 {{ c.currentVersion.versionNo }} 版</span>
+      <!-- 分隔點和來源包在一起，換行時不會只剩一個點掛在行尾 -->
+      <span class="nowrap"><span aria-hidden="true">·&nbsp;</span>{{ c.source === 'GENERATED' ? 'AI 生成' : '匯入' }}</span>
+    </div>
+  </header>
+
+  <!-- 原文與檢核結果並排：容器夠寬時左右兩欄，窄時上下排列 -->
+  <div class="layout">
+    <div class="columns">
+      <section class="panel" aria-labelledby="original-title">
+        <div class="panel-head">
+          <h2 id="original-title">原文</h2>
+          @if (c.check; as check) {
+            <div class="summary" role="group" aria-label="檢核摘要">
+              @if (check.summary.high + check.summary.medium + check.summary.hint === 0) {
+                <cc-risk-badge level="PASS" />
+              } @else {
+                <cc-risk-badge level="HIGH" [count]="check.summary.high" />
+                <cc-risk-badge level="MEDIUM" [count]="check.summary.medium" />
+                <cc-risk-badge level="HINT" [count]="check.summary.hint" />
+              }
+            </div>
+          }
+        </div>
+        <div class="text-box">
+          <cc-highlighted-text
+            [text]="c.currentVersion.fullText"
+            [findings]="textFindings()"
+            [activeFindingId]="activeFindingId()"
+            (findingClick)="selectFinding($event)" />
+        </div>
+        @if (textFindings().length > 0) {
+          <p class="cc-tip legend">
+            <mat-icon aria-hidden="true">touch_app</mat-icon>
+            <span>標色字句可以點選或用 Tab 鍵移動，會在檢核結果中定位說明。</span>
+          </p>
+        }
+        @if (c.currentVersion.hasImage) {
+          <cc-copy-image
+            [copyId]="c.id"
+            [version]="c.currentVersion"
+            [findings]="imageTextFindings()"
+            [activeFindingId]="activeFindingId()"
+            (findingClick)="selectFinding($event)" />
+        }
+      </section>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <div class="panel-head">
+          <h2 id="results-title">檢核結果</h2>
+        </div>
+        @if (c.check) {
+          <cc-finding-list
+            [findings]="findings()"
+            [activeFindingId]="activeFindingId()"
+            [readonly]="true"
+            (selectFinding)="selectFinding($event)" />
+        } @else {
+          <div class="cc-state">
+            <mat-icon class="cc-state-icon" aria-hidden="true">pending_actions</mat-icon>
+            <p class="cc-state-title">這個版本沒有檢核紀錄</p>
+            <p class="cc-tip">請直接閱讀原文判斷，或退回請採購人員重新檢核。</p>
+          </div>
+        }
+      </section>
     </div>
   </div>
 
-  <div class="status-bar">
-    <cc-status-badge [status]="c.status" />
-    <span>第 {{ c.currentVersion.versionNo }} 版</span>
-    @if (c.check; as check) {
-      <span>高 {{ check.summary.high }}／中 {{ check.summary.medium }}／提示 {{ check.summary.hint }}</span>
+  <div class="action-bar">
+    @if (c.status === 'SUBMITTED') {
+      <button mat-flat-button type="button" (click)="approve()" [disabled]="busy()">
+        <mat-icon aria-hidden="true">check</mat-icon>
+        核准
+      </button>
+      <button mat-stroked-button type="button" (click)="reject()" [disabled]="busy()">
+        <mat-icon aria-hidden="true">undo</mat-icon>
+        退回
+      </button>
+      <p class="cc-tip">核准後採購人員就能匯出定稿；退回需要填寫理由。</p>
+    } @else {
+      <p class="not-reviewable">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>這份文案目前不是「審核中」，不能審核。</span>
+      </p>
     }
   </div>
 
-  <div class="columns">
-    <section>
-      <div class="text-box">
-        <cc-highlighted-text
-          [text]="c.currentVersion.fullText"
-          [findings]="textFindings()"
-          [activeFindingId]="activeFindingId()"
-          (findingClick)="selectFinding($event)" />
-      </div>
-      @if (c.currentVersion.hasImage) {
-        <cc-copy-image
-          [copyId]="c.id"
-          [version]="c.currentVersion"
-          [findings]="imageTextFindings()"
-          [activeFindingId]="activeFindingId()"
-          (findingClick)="selectFinding($event)" />
-      }
-    </section>
-    <section>
-      <h2>檢核結果</h2>
-      <cc-finding-list
-        [findings]="findings()"
-        [activeFindingId]="activeFindingId()"
-        [readonly]="true"
-        (selectFinding)="selectFinding($event)" />
-    </section>
-  </div>
-
-  @if (c.status === 'SUBMITTED') {
-    <div class="action-bar cc-actions">
-      <button mat-flat-button type="button" (click)="approve()" [disabled]="busy()">核准</button>
-      <button mat-stroked-button type="button" (click)="reject()" [disabled]="busy()">退回</button>
-    </div>
-  } @else {
-    <p>這份文案目前不是「審核中」，不能審核。</p>
-  }
-
   <cc-disclaimer />
+} @else if (loadFailed()) {
+  <!-- 錯誤狀態：文案不存在（404）或其他 API 失敗 -->
+  <div class="cc-state cc-state--error" role="alert">
+    @if (notFound()) {
+      <mat-icon class="cc-state-icon" aria-hidden="true">search_off</mat-icon>
+      <h1 class="cc-state-title">找不到這份文案</h1>
+      <p class="cc-tip">這份文案可能已被刪除，或網址有誤。</p>
+      <div class="cc-actions">
+        <a mat-flat-button routerLink="/review">回待審清單</a>
+      </div>
+    } @else {
+      <mat-icon class="cc-state-icon" aria-hidden="true">cloud_off</mat-icon>
+      <h1 class="cc-state-title">無法載入這份文案</h1>
+      <p class="cc-tip">可能是網路不穩或伺服器暫時沒有回應，請稍後再試。</p>
+      <div class="cc-actions">
+        <button mat-flat-button type="button" (click)="load()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          重新載入
+        </button>
+        <a mat-button routerLink="/review">回待審清單</a>
+      </div>
+    }
+  </div>
+} @else {
+  <!-- 載入中：骨架畫面，保留版面位置 -->
+  <div class="skeleton" role="status" aria-label="文案載入中">
+    <div class="cc-bone bone-title"></div>
+    <div class="cc-bone bone-line"></div>
+    <div class="skeleton-columns">
+      <div class="cc-bone bone-block"></div>
+      <div class="cc-bone bone-block"></div>
+    </div>
+  </div>
 }

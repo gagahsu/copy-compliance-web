@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -32,17 +32,16 @@ export interface RuleFormData {
     MatButtonModule,
   ],
   templateUrl: './rule-form-dialog.component.html',
-  styles: `
-    .form { display: flex; flex-direction: column; gap: 4px; min-width: min(560px, 80vw); }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; }
-    .row mat-form-field { flex: 1 1 160px; }
-  `,
+  // 版面用 styles.scss 的 .cc-dialog-form／.cc-dialog-row（三個後台對話框共用）
 })
 export class RuleFormDialogComponent {
   private readonly ruleService = inject(RuleService);
   private readonly dialogRef = inject(MatDialogRef<RuleFormDialogComponent>);
+  private readonly injector = inject(Injector);
   readonly data = inject<RuleFormData>(MAT_DIALOG_DATA);
   readonly saving = signal(false);
+  /** 後端回傳、但對不到欄位的錯誤訊息，顯示在表單最下方 */
+  readonly otherErrors = signal<string[]>([]);
 
   readonly matchTypes: { value: MatchType; label: string }[] = [
     { value: 'KEYWORD', label: 'KEYWORD（包含這段文字）' },
@@ -57,7 +56,8 @@ export class RuleFormDialogComponent {
 
   private readonly rule = this.data.rule;
   readonly form = inject(FormBuilder).nonNullable.group({
-    categoryId: [this.rule?.categoryId ?? this.data.defaultCategoryId ?? 0, Validators.required],
+    // 沒有預設品類時是 0（沒選），用 min(1) 擋下
+    categoryId: [this.rule?.categoryId ?? this.data.defaultCategoryId ?? 0, [Validators.required, Validators.min(1)]],
     ruleCode: [this.rule?.ruleCode ?? '', [Validators.required, Validators.maxLength(30)]],
     matchType: [this.rule?.matchType ?? ('KEYWORD' as MatchType), Validators.required],
     pattern: [this.rule?.pattern ?? '', [Validators.required, Validators.maxLength(200)]],
@@ -71,18 +71,29 @@ export class RuleFormDialogComponent {
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstInvalid();
       return;
     }
     const v = this.form.getRawValue();
     const request: RuleRequest = { ...v, suggestion: v.suggestion || null };
     const action = this.rule ? this.ruleService.update(this.rule.id, request) : this.ruleService.create(request);
     this.saving.set(true);
+    this.otherErrors.set([]);
     action.subscribe({
       next: () => this.dialogRef.close(true),
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
-        applyServerErrors(this.form, error);
+        this.otherErrors.set(applyServerErrors(this.form, error));
+        this.focusFirstInvalid();
       },
     });
+  }
+
+  /** 把游標放到第一個有錯的欄位，鍵盤與螢幕閱讀器使用者才知道要改哪裡 */
+  private focusFirstInvalid(): void {
+    afterNextRender(
+      () => document.querySelector<HTMLElement>('#rule-form .ng-invalid:is(input, textarea, mat-select)')?.focus(),
+      { injector: this.injector },
+    );
   }
 }

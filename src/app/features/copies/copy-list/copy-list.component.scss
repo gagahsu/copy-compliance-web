@@ -1,16 +1,153 @@
-.row {
-  cursor: pointer;
+.subtitle {
+  margin: var(--cc-space-xs) 0 0;
 }
 
-.row:hover {
-  background: rgba(0, 0, 0, 0.04);
+/* 篩選列 */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cc-space-sm) var(--cc-space-md);
+  margin-bottom: var(--cc-space-md);
 }
 
-.risk {
+.filter {
+  width: 220px;
+}
+
+.count {
+  color: var(--mat-sys-on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
-.tip {
-  color: #5f6368;
-  font-size: 14px;
+/* 表格卡片：窄的時候藏次要欄位，避免左右捲動 */
+.list {
+  container-type: inline-size;
+}
+
+.busy-slot {
+  height: 4px;
+}
+
+table {
+  min-width: 100%;
+}
+
+.row {
+  cursor: pointer;
+  transition: background-color var(--cc-motion-short) var(--cc-motion-easing);
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.product {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.title-link {
+  display: inline-block;
+  padding: var(--cc-space-sm) 0;
+  color: var(--mat-sys-on-surface);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--mat-sys-corner-extra-small);
+}
+
+.row:hover .title-link,
+.title-link:focus-visible {
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cc-space-xs);
+  padding: var(--cc-space-sm) 0;
+}
+
+@container (max-width: 760px) {
+  .mat-column-productName,
+  .mat-column-version,
+  .mat-column-updatedAt {
+    display: none;
+  }
+}
+
+/* 載入骨架 */
+.skeleton {
+  display: grid;
+  gap: var(--cc-space-sm);
+}
+
+.bone-row {
+  height: 56px;
+}
+
+/*
+ * 手機寬度（卡片 ≤ 520px）：表格改成一列一張小卡，不必左右捲動。
+ * 標題佔一整行，下面是狀態與風險，最後一行顯示更新時間（同名文案靠時間分辨）。
+ * 表頭藏起來，欄位意義由徽章文字自己說明；<caption> 仍留給螢幕閱讀器。
+ */
+@container (max-width: 520px) {
+  table,
+  tbody {
+    display: block;
+  }
+
+  .mat-mdc-header-row {
+    display: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    // 靠上對齊：風險徽章換成多行時，狀態徽章仍和第一個風險徽章同高
+    align-items: start;
+    column-gap: var(--cc-space-sm);
+    height: auto;
+    padding: var(--cc-space-sm) var(--cc-space-md);
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  // 和右邊 .badges 的上方留白對齊
+  .row .mat-column-status {
+    padding-top: var(--cc-space-sm);
+  }
+
+  // 上面 .row td 的權重比 760px 那段高，這裡再藏一次品名與版本
+  .row .mat-column-productName,
+  .row .mat-column-version {
+    display: none;
+  }
+
+  .mat-column-title,
+  .mat-column-updatedAt {
+    grid-column: 1 / -1;
+  }
+
+  .mat-column-updatedAt {
+    display: block;
+    padding-bottom: var(--cc-space-xs);
+    color: var(--mat-sys-on-surface-variant);
+  }
 }

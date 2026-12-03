@@ -2,10 +2,12 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { CopyService } from '../../../core/api/copy.service';
 import { VersionSummary } from '../../../core/api/models';
+import { RiskBadgeComponent } from '../../../shared/risk-badge/risk-badge.component';
 
 /**
  * 版本紀錄（/copies/:id/versions）：列出所有版本，勾選兩個版本並排比較。
@@ -13,7 +15,7 @@ import { VersionSummary } from '../../../core/api/models';
  */
 @Component({
   selector: 'cc-copy-versions',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCheckboxModule],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCheckboxModule, MatIconModule, RiskBadgeComponent],
   templateUrl: './copy-versions.component.html',
   styleUrl: './copy-versions.component.scss',
 })
@@ -22,6 +24,9 @@ export class CopyVersionsComponent implements OnInit {
 
   readonly id = input.required<string>();
   readonly versions = signal<VersionSummary[]>([]);
+  /** 載入完成前顯示骨架；API 錯誤時顯示錯誤畫面與「重新載入」 */
+  readonly loaded = signal(false);
+  readonly loadFailed = signal(false);
   /** 勾選的版本號，最多兩個 */
   readonly selected = signal<number[]>([]);
 
@@ -33,10 +38,19 @@ export class CopyVersionsComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.copyService.versions(Number(this.id())).subscribe((list) => {
-      this.versions.set(list);
-      // 預設比較最後兩版
-      this.selected.set(list.slice(-2).map((v) => v.version.versionNo));
+    this.load();
+  }
+
+  load(): void {
+    this.loadFailed.set(false);
+    this.copyService.versions(Number(this.id())).subscribe({
+      next: (list) => {
+        this.versions.set(list);
+        // 預設比較最後兩版
+        this.selected.set(list.slice(-2).map((v) => v.version.versionNo));
+        this.loaded.set(true);
+      },
+      error: () => this.loadFailed.set(true),
     });
   }
 

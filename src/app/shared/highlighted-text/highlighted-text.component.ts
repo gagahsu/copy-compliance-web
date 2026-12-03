@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { Finding } from '../../core/api/models';
 import { RISK_LABELS } from '../labels';
@@ -10,6 +11,7 @@ import { toSegments } from './segments';
  */
 @Component({
   selector: 'cc-highlighted-text',
+  imports: [MatTooltipModule],
   templateUrl: './highlighted-text.component.html',
   styleUrl: './highlighted-text.component.scss',
 })
@@ -21,7 +23,12 @@ export class HighlightedTextComponent {
 
   readonly segments = computed(() => toSegments(this.text(), this.findings()));
 
-  labelOf(finding: Finding): string {
-    return `${RISK_LABELS[finding.riskLevel].short}：${finding.reason}`;
+  /**
+   * tooltip 與 aria-label 的文字：「字句」等級｜違反哪條法規：原因（hover 與鍵盤 focus 都會顯示）。
+   * aria-label 會取代按鈕裡的文字，所以要把字句本身放進去，螢幕閱讀器才念得出是哪幾個字。
+   * tooltip 用同一段文字：兩者相同時，Material 不會再加一次 aria-describedby，避免念兩遍。
+   */
+  labelOf(finding: Finding, text: string): string {
+    return `「${text}」${RISK_LABELS[finding.riskLevel].short}｜${finding.legalBasis}：${finding.reason}`;
   }
 }

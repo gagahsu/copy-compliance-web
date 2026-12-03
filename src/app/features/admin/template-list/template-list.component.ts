@@ -2,6 +2,8 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 
@@ -10,15 +12,15 @@ import { Category, CopyTemplate } from '../../../core/api/models';
 import { TemplateService } from '../../../core/api/template.service';
 import { TemplateFormData, TemplateFormDialogComponent } from '../template-form-dialog/template-form-dialog.component';
 
-/** 後台：文案模板（/admin/templates）。依品類與通路篩選，新增與編輯 */
+/**
+ * 後台：文案模板（/admin/templates）。依品類與通路篩選，新增與編輯。
+ * 樣式從 styles 內嵌改成獨立的 .scss 檔：加了手機排版後內容變多，分開比較好讀。
+ */
 @Component({
   selector: 'cc-template-list',
-  imports: [MatTableModule, MatButtonModule, MatFormFieldModule, MatSelectModule],
+  imports: [MatTableModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatProgressBarModule, MatSelectModule],
   templateUrl: './template-list.component.html',
-  styles: `
-    .filters { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
-    .body { max-width: 480px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0; }
-  `,
+  styleUrl: './template-list.component.scss',
 })
 export class TemplateListComponent implements OnInit {
   private readonly templateService = inject(TemplateService);
@@ -29,7 +31,13 @@ export class TemplateListComponent implements OnInit {
   readonly templates = signal<CopyTemplate[]>([]);
   readonly categoryId = signal<number | null>(null);
   readonly channel = signal<string | null>(null);
-  readonly displayedColumns = ['categoryName', 'channel', 'templateBody', 'version', 'enabled', 'actions'];
+  readonly displayedColumns = ['target', 'templateBody', 'version', 'enabled', 'actions'];
+
+  /** 第一次載入完成前顯示骨架；之後重新載入時顯示進度條 */
+  readonly loaded = signal(false);
+  readonly loading = signal(false);
+  /** API 錯誤：顯示錯誤畫面與「重新載入」 */
+  readonly loadFailed = signal(false);
 
   /** 通路選項：從目前模板資料整理出來 */
   readonly channels = computed(() => [...new Set(this.templates().map((t) => t.channel))]);
@@ -42,14 +50,19 @@ export class TemplateListComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.categoryService.listAll().subscribe((list) => this.categories.set(list));
     this.load();
+  }
+
+  clearFilters(): void {
+    this.categoryId.set(null);
+    this.channel.set(null);
   }
 
   openForm(template: CopyTemplate | null): void {
     const data: TemplateFormData = { template, categories: this.categories() };
+    // 寬度在這裡設定（模板內容較長，比品類、規則對話框寬）；手機上最多 95% 視窗寬
     this.dialog
-      .open(TemplateFormDialogComponent, { data, maxWidth: '95vw' })
+      .open(TemplateFormDialogComponent, { data, width: '768px', maxWidth: '95vw' })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
@@ -58,7 +71,24 @@ export class TemplateListComponent implements OnInit {
       });
   }
 
-  private load(): void {
-    this.templateService.list().subscribe((list) => this.templates.set(list));
+  /** 品類（篩選與表單選項用）和模板一起載入；任一個失敗就顯示錯誤畫面 */
+  load(): void {
+    this.loading.set(true);
+    this.loadFailed.set(false);
+    this.categoryService.listAll().subscribe({
+      next: (list) => this.categories.set(list),
+      error: () => this.loadFailed.set(true),
+    });
+    this.templateService.list().subscribe({
+      next: (list) => {
+        this.templates.set(list);
+        this.loaded.set(true);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loadFailed.set(true);
+        this.loading.set(false);
+      },
+    });
   }
 }

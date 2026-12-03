@@ -1,7 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 
 import { CategoryService } from '../../../core/api/category.service';
@@ -11,10 +12,11 @@ import { CategoryFormDialogComponent } from '../category-form-dialog/category-fo
 /**
  * 後台：品類維護（/admin/categories）。列出所有品類（含停用），可新增與編輯。
  * 新增品類後，商品表單的品類下拉立即可選，不需要改程式。
+ * 載入中、錯誤、空狀態的寫法和商品列表一致。
  */
 @Component({
   selector: 'cc-category-list',
-  imports: [MatTableModule, MatProgressSpinnerModule, MatButtonModule],
+  imports: [MatTableModule, MatButtonModule, MatIconModule, MatProgressBarModule],
   templateUrl: './category-list.component.html',
   styleUrl: './category-list.component.scss',
 })
@@ -24,11 +26,14 @@ export class CategoryListComponent implements OnInit {
 
   /** 畫面狀態用 Signal 保存：值改變時，畫面會自動更新 */
   readonly categories = signal<Category[]>([]);
-  readonly loading = signal(true);
-  readonly errorMessage = signal<string | null>(null);
+  /** 第一次載入完成前顯示骨架；之後重新載入時顯示進度條 */
+  readonly loaded = signal(false);
+  readonly loading = signal(false);
+  /** API 錯誤：顯示錯誤畫面與「重新載入」 */
+  readonly loadFailed = signal(false);
 
   /** 表格要顯示的欄位（順序就是畫面上的順序） */
-  readonly displayedColumns = ['code', 'name', 'legalSummary', 'enabled', 'actions'];
+  readonly displayedColumns = ['name', 'legalSummary', 'enabled', 'actions'];
 
   ngOnInit(): void {
     this.load();
@@ -37,7 +42,7 @@ export class CategoryListComponent implements OnInit {
   /** 開啟新增（category 為 null）或編輯的對話框，儲存後重新載入 */
   openForm(category: Category | null): void {
     this.dialog
-      .open(CategoryFormDialogComponent, { data: category })
+      .open(CategoryFormDialogComponent, { data: category, width: '608px', maxWidth: '95vw' })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
@@ -46,14 +51,17 @@ export class CategoryListComponent implements OnInit {
       });
   }
 
-  private load(): void {
+  load(): void {
+    this.loading.set(true);
+    this.loadFailed.set(false);
     this.categoryService.listAll().subscribe({
       next: (data) => {
         this.categories.set(data);
+        this.loaded.set(true);
         this.loading.set(false);
       },
       error: () => {
-        this.errorMessage.set('無法取得品類資料，請確認後端是否已啟動');
+        this.loadFailed.set(true);
         this.loading.set(false);
       },
     });
